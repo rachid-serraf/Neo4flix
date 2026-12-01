@@ -1,4 +1,4 @@
-package com.movies.rating_service;
+package com.neo4flix.rating_service;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

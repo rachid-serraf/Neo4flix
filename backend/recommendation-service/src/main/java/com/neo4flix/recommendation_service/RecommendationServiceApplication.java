@@ -1,4 +1,4 @@
-package com.movies.recommendation_service;
+package com.neo4flix.recommendation_service;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

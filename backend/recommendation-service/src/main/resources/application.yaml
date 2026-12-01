@@ -2,7 +2,7 @@ spring:
   application:
     name: recommendation-service
   config:
-    import: optional:file:../.env[.properties],optional:file:.env[.properties],optional:file:backend/.env[.properties]
+    import: optional:file:../../.env[.properties],optional:file:../.env[.properties],optional:file:.env[.properties],optional:file:backend/.env[.properties]
   neo4j:
     uri: ${NEO4J_URI:bolt://localhost:7687}
     authentication:

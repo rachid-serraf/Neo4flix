@@ -2,7 +2,12 @@ spring:
   application:
     name: movie-service
   config:
-    import: optional:file:../.env[.properties],optional:file:.env[.properties],optional:file:backend/.env[.properties]
+    import: optional:file:../../.env[.properties],optional:file:../.env[.properties],optional:file:.env[.properties],optional:file:backend/.env[.properties]
+  neo4j:
+    uri: ${NEO4J_URI:bolt://localhost:7687}
+    authentication:
+      username: ${NEO4J_USERNAME:neo4j}
+      password: ${NEO4J_PASSWORD:change-this-local-password}
 
 server:
   port: ${MOVIE_SERVICE_PORT:8081}

@@ -1,4 +1,4 @@
-package com.movies.api_gateway;
+package com.neo4flix.api_gateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
