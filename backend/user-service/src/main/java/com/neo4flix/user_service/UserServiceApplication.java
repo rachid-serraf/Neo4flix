@@ -1,4 +1,4 @@
-package com.movies.user_service;
+package com.neo4flix.user_service;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,4 +1,4 @@
-package com.movies.movie_service;
+package com.neo4flix.movie_service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
