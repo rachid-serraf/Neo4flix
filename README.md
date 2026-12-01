@@ -1,0 +1,200 @@
+# Neo4flix
+
+**Neo4flix** is a full-stack movie recommendation engine powered by a **Neo4j** graph database, **Spring Boot** microservices, and an **Angular** frontend, fully containerized with **Docker**.
+
+Instead of relying on traditional relational joins, Neo4flix models users, movies, genres, ratings, and social connections as a connected graph to deliver real-time, personalized recommendations via **Cypher** traversals.
+
+---
+
+## Architecture Overview
+
+```text
+                        ┌──────────────────────┐
+                        │   Angular Frontend   │
+                        │     (HTTPS / UI)     │
+                        └──────────┬───────────┘
+                                   │
+                        ┌──────────▼───────────┐
+                        │  API Gateway / Proxy │
+                        │  (JWT / 2FA / TLS)   │
+                        └──────────┬───────────┘
+                                   │
+        ┌──────────────────────────┼──────────────────────────┐
+        │                          │                          │
+┌───────▼────────┐        ┌────────▼───────┐        ┌─────────▼────────┐
+│  User Service  │        │ Movie Service  │        │  Rating Service  │
+│  (Spring Boot) │        │ (Spring Boot)  │        │  (Spring Boot)   │
+└───────┬────────┘        └────────┬───────┘        └─────────┬────────┘
+        │                          │                          │
+        └──────────────────────────┼──────────────────────────┘
+                                   │
+                        ┌──────────▼───────────┐
+                        │Recommendation Service│
+                        │    (Spring Boot)     │
+                        └──────────┬───────────┘
+                                   │
+                        ┌──────────▼───────────┐
+                        │   Neo4j Graph DB     │
+                        │ (Nodes & Cypher API) │
+                        └──────────────────────┘
+```
+
+### Tech Stack
+* **Database:** Neo4j 5.x (Graph Database)
+* **Backend:** Java 17+, Spring Boot 3.x, Spring Data Neo4j, Spring Security
+* **Frontend:** Angular 17+, TypeScript, RxJS
+* **Security:** JWT / OAuth2, Role-Based Access Control (RBAC), TOTP Two-Factor Authentication (2FA), HTTPS
+* **DevOps:** Docker & Docker Compose
+
+---
+
+## Graph Data Model
+
+```text
+(:User)-[:RATED {score, timestamp}]->(:Movie)-[:IN_GENRE]->(:Genre)
+(:User)-[:WATCHLIST {addedAt}]->(:Movie)
+(:User)-[:FRIEND_WITH]->(:User)
+```
+
+### Nodes & Relationships
+* **Nodes:**
+  * `User`: `{id, username, email, passwordHash, roles, twoFactorEnabled}`
+  * `Movie`: `{id, title, description, releaseYear, posterUrl}`
+  * `Genre`: `{name}`
+* **Relationships:**
+  * `(:User)-[:RATED {score, timestamp}]->(:Movie)`
+  * `(:Movie)-[:IN_GENRE]->(:Genre)`
+  * `(:User)-[:WATCHLIST {addedAt}]->(:Movie)`
+  * `(:User)-[:FRIEND_WITH]->(:User)`
+
+---
+
+## Project Structure
+
+```text
+neo4flix/
+├── backend/                 # Spring Boot services
+│   ├── user-service/        # Authentication, 2FA, profiles, friends
+│   ├── movie-service/       # Movie CRUD, search, and genre filtering
+│   ├── rating-service/      # Movie ratings CRUD & averages
+│   └── recommendation-service/ # Cypher-powered recommendation engine
+├── frontend/                # Angular web application
+├── neo4j/
+│   └── seed.cypher          # Initial movies, genres, and constraints
+├── nginx/                   # Reverse proxy & HTTPS/TLS configuration
+├── docker-compose.yml       # Full stack orchestration
+├── .env.example             # Environment variable template (copy to .env)
+└── README.md
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+* [Docker](https://docs.docker.com/get-docker/) & [Docker Compose](https://docs.docker.com/compose/)
+* Java 17+ & Maven (optional, for local non-Docker development)
+* Node.js 20+ & Angular CLI (optional, for local frontend development)
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/your-username/neo4flix.git
+cd neo4flix
+```
+
+### 2. Configure Environment Variables
+Copy the example environment file and update the secrets:
+```bash
+cp .env.example .env
+```
+
+Example `.env` variables:
+```env
+NEO4J_URI=bolt://neo4j:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=supersecretpassword
+
+JWT_SECRET=your-256-bit-secret-key
+APP_DOMAIN=localhost
+```
+
+### 3. Build and Run with Docker Compose
+```bash
+docker compose up --build -d
+```
+
+### 4. Access the Services
+* **Frontend Application:** `https://localhost`
+* **Neo4j Browser:** `http://localhost:7474`
+* **API Gateway / Swagger Docs:** `https://localhost/swagger-ui.html`
+
+---
+
+## Core Microservices & Endpoints
+
+| Service | Base Path | Responsibilities |
+| :--- | :--- | :--- |
+| **User Service** | `/api/users`, `/api/auth` | Registration, login, JWT issuance, 2FA setup/verification, friend connections |
+| **Movie Service** | `/api/movies` | Create/update/delete movies, multi-criteria search (title, genre, year) |
+| **Rating Service** | `/api/ratings` | Submit/update/delete ratings, fetch user rating history and movie averages |
+| **Recommendation Service** | `/api/recommendations` | Personalized movie suggestions filtered by genre and release year |
+
+---
+
+## Sample Cypher Recommendation Queries
+
+### 1. Content-Based Filtering (Shared Genres)
+Recommends unseen movies sharing genres with films the user rated `4` or higher:
+```cypher
+MATCH (u:User {id: $userId})-[r:RATED]->(m:Movie)-[:IN_GENRE]->(g:Genre)<-[:IN_GENRE]-(rec:Movie)
+WHERE r.score >= 4 AND NOT (u)-[:RATED]->(rec)
+RETURN rec, COUNT(DISTINCT g) AS matchingGenres, AVG(r.score) AS relevance
+ORDER BY matchingGenres DESC, relevance DESC
+LIMIT 10;
+```
+
+### 2. Collaborative Filtering (Similar Users)
+Finds users who rated the same movies highly and suggests their other favorites:
+```cypher
+MATCH (u:User {id: $userId})-[r1:RATED]->(m:Movie)<-[r2:RATED]-(other:User)-[r3:RATED]->(rec:Movie)
+WHERE r1.score >= 4 AND r2.score >= 4 AND r3.score >= 4
+  AND u <> other
+  AND NOT (u)-[:RATED]->(rec)
+RETURN rec, COUNT(DISTINCT other) AS similarUsersCount, AVG(r3.score) AS avgScore
+ORDER BY similarUsersCount DESC, avgScore DESC
+LIMIT 10;
+```
+
+### 3. Social Recommendations (Friends' Favorites)
+Suggests top-rated movies watched by connected friends:
+```cypher
+MATCH (u:User {id: $userId})-[:FRIEND_WITH]-(friend:User)-[r:RATED]->(rec:Movie)
+WHERE r.score >= 4 AND NOT (u)-[:RATED]->(rec)
+RETURN rec, COLLECT(DISTINCT friend.username) AS recommendedBy, AVG(r.score) AS friendAvgScore
+ORDER BY SIZE(recommendedBy) DESC, friendAvgScore DESC
+LIMIT 10;
+```
+
+---
+
+## Security Features
+
+* **Authentication:** Stateless JWT authentication across all microservices.
+* **2FA (Two-Factor Authentication):** Time-based One-Time Password (TOTP) support compatible with Google Authenticator / Authy.
+* **Password Policy:** Enforces minimum length, uppercase, lowercase, numeric, and special characters hashed with BCrypt.
+* **HTTPS:** TLS encryption configured via reverse proxy.
+
+---
+
+## Useful Commands
+
+```bash
+# View logs for a specific service
+docker compose logs -f recommendation-service
+
+# Stop all containers
+docker compose down
+
+# Reset database and volumes
+docker compose down -v
+```

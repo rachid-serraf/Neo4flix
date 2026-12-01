@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: rating-service
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties],optional:file:backend/.env[.properties]
+
+server:
+  port: ${RATING_SERVICE_PORT:8083}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

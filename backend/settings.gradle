@@ -1,0 +1,3 @@
+rootProject.name = 'backend'
+
+include 'movie-service', 'user-service', 'rating-service', 'recommendation-service', 'api-gateway'

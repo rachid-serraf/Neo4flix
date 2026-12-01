@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties],optional:file:backend/.env[.properties]
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: movie-service
+              uri: ${MOVIE_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/movies/**
+              filters:
+                - StripPrefix=1
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/users/**
+              filters:
+                - StripPrefix=1
+            - id: rating-service
+              uri: ${RATING_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/ratings/**
+              filters:
+                - StripPrefix=1
+            - id: recommendation-service
+              uri: ${RECOMMENDATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/recommendations/**
+              filters:
+                - StripPrefix=1
+
+server:
+  port: ${API_GATEWAY_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always

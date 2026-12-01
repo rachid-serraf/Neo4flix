@@ -1,0 +1,7 @@
+# Local secrets and Docker Compose configuration
+.env
+
+# Neo4j local database files
+neo4j/
+
+.idea
