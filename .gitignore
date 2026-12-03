@@ -5,3 +5,5 @@
 neo4j/
 
 .idea
+
+backend/db/data/
