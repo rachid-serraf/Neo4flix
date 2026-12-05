@@ -12,6 +12,9 @@ spring:
 server:
   port: ${RATING_SERVICE_PORT:8083}
 
+jwt:
+  secret: ${JWT_SECRET}
+
 management:
   endpoints:
     web:

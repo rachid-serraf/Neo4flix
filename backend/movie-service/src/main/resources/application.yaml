@@ -12,6 +12,9 @@ spring:
 server:
   port: ${MOVIE_SERVICE_PORT:8081}
 
+jwt:
+  secret: ${JWT_SECRET}
+
 management:
   endpoints:
     web:

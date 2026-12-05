@@ -12,6 +12,9 @@ spring:
 server:
   port: ${RECOMMENDATION_SERVICE_PORT:8084}
 
+jwt:
+  secret: ${JWT_SECRET}
+
 management:
   endpoints:
     web:
