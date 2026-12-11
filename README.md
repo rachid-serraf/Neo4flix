@@ -51,7 +51,7 @@ Instead of relying on traditional relational joins, Neo4flix models users, movie
 ## Graph Data Model
 
 ```text
-(:User)-[:RATED {score, timestamp}]->(:Movie)-[:IN_GENRE]->(:Genre)
+(:User)-[:RATED {value, timestamp}]->(:Movie)-[:IN_GENRE]->(:Genre)
 (:User)-[:WATCHLIST {addedAt}]->(:Movie)
 (:User)-[:FRIEND_WITH]->(:User)
 ```
@@ -62,7 +62,7 @@ Instead of relying on traditional relational joins, Neo4flix models users, movie
   * `Movie`: `{id, title, description, releaseYear, posterUrl}`
   * `Genre`: `{name}`
 * **Relationships:**
-  * `(:User)-[:RATED {score, timestamp}]->(:Movie)`
+  * `(:User)-[:RATED {value, timestamp}]->(:Movie)`
   * `(:Movie)-[:IN_GENRE]->(:Genre)`
   * `(:User)-[:WATCHLIST {addedAt}]->(:Movie)`
   * `(:User)-[:FRIEND_WITH]->(:User)`
@@ -134,7 +134,7 @@ docker compose up --build -d
 | :--- | :--- | :--- |
 | **User Service** | `/users/auth`, `/users/me` | Registration, login, JWT issuance, and the signed-in user's profile |
 | **Movie Service** | `/api/movies` | Create/update/delete movies, multi-criteria search (title, genre, year) |
-| **Rating Service** | `/api/ratings` | Submit/update/delete ratings, fetch user rating history and movie averages |
+| **Rating Service** | `/ratings`, `/watchlist` | [Personal ratings, movie summaries, and watchlists](backend/rating-service/README.md) |
 | **Recommendation Service** | `/api/recommendations` | Personalized movie suggestions filtered by genre and release year |
 
 ---
@@ -145,8 +145,8 @@ docker compose up --build -d
 Recommends unseen movies sharing genres with films the user rated `4` or higher:
 ```cypher
 MATCH (u:User {id: $userId})-[r:RATED]->(m:Movie)-[:IN_GENRE]->(g:Genre)<-[:IN_GENRE]-(rec:Movie)
-WHERE r.score >= 4 AND NOT (u)-[:RATED]->(rec)
-RETURN rec, COUNT(DISTINCT g) AS matchingGenres, AVG(r.score) AS relevance
+WHERE r.value >= 4 AND NOT (u)-[:RATED]->(rec)
+RETURN rec, COUNT(DISTINCT g) AS matchingGenres, AVG(r.value) AS relevance
 ORDER BY matchingGenres DESC, relevance DESC
 LIMIT 10;
 ```
@@ -155,10 +155,10 @@ LIMIT 10;
 Finds users who rated the same movies highly and suggests their other favorites:
 ```cypher
 MATCH (u:User {id: $userId})-[r1:RATED]->(m:Movie)<-[r2:RATED]-(other:User)-[r3:RATED]->(rec:Movie)
-WHERE r1.score >= 4 AND r2.score >= 4 AND r3.score >= 4
+WHERE r1.value >= 4 AND r2.value >= 4 AND r3.value >= 4
   AND u <> other
   AND NOT (u)-[:RATED]->(rec)
-RETURN rec, COUNT(DISTINCT other) AS similarUsersCount, AVG(r3.score) AS avgScore
+RETURN rec, COUNT(DISTINCT other) AS similarUsersCount, AVG(r3.value) AS avgScore
 ORDER BY similarUsersCount DESC, avgScore DESC
 LIMIT 10;
 ```
@@ -167,8 +167,8 @@ LIMIT 10;
 Suggests top-rated movies watched by connected friends:
 ```cypher
 MATCH (u:User {id: $userId})-[:FRIEND_WITH]-(friend:User)-[r:RATED]->(rec:Movie)
-WHERE r.score >= 4 AND NOT (u)-[:RATED]->(rec)
-RETURN rec, COLLECT(DISTINCT friend.username) AS recommendedBy, AVG(r.score) AS friendAvgScore
+WHERE r.value >= 4 AND NOT (u)-[:RATED]->(rec)
+RETURN rec, COLLECT(DISTINCT friend.username) AS recommendedBy, AVG(r.value) AS friendAvgScore
 ORDER BY SIZE(recommendedBy) DESC, friendAvgScore DESC
 LIMIT 10;
 ```

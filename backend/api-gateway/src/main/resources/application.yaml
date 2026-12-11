@@ -19,9 +19,7 @@ spring:
             - id: rating-service
               uri: ${RATING_SERVICE_URL:http://localhost:8083}
               predicates:
-                - Path=/ratings/**
-              filters:
-                - StripPrefix=1
+                - Path=/ratings,/ratings/**,/watchlist,/watchlist/**
             - id: recommendation-service
               uri: ${RECOMMENDATION_SERVICE_URL:http://localhost:8084}
               predicates:
