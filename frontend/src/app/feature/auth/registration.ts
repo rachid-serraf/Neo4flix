@@ -35,7 +35,7 @@ export class Registration {
     this.auth.register({ username, email, password })
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: user => void this.router.navigateByUrl('/login', { state: { registeredEmail: user.email } }),
+        next: user => void this.router.navigate(['/login'], { queryParamsHandling: 'preserve', state: { registeredEmail: user.email } }),
         error: error => this.errorText.set(errorMessage(error, 'Unable to create your account. Try again.')),
       });
   }

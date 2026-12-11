@@ -3,8 +3,40 @@
     description="Revisit the films you have rated and the scores you gave them." />
   <section class="frame page-section">
     <div class="section-line">
-      <div><h2 class="section-title">Rating history</h2><p class="muted">Personal rating history isn’t available yet.</p></div>
+      <h2 class="section-title">Rating history</h2>
       <a class="action" routerLink="/search">Browse movies</a>
     </div>
+    @if (!auth.token()) {
+      <app-library-sign-in message="Log in to see your ratings." />
+    } @else {
+      <app-library-feedback [state]="change.feedback()" />
+      @if (history.error()) {
+        <app-error-state title="Unable to load your ratings" [message]="loadError()" (retry)="history.reload()" />
+      } @else if (history.isLoading() || !history.hasValue()) {
+        <p class="muted" role="status">Loading your ratings…</p>
+      } @else {
+        @let result = history.value();
+        @if (result.items.length) {
+          <ul class="library-list" aria-label="Rated movies">
+            @for (rating of result.items; track rating.movieId) {
+              <li appLibraryRow [entry]="rating">
+                <span metadata><strong>{{ rating.value }} / 5</strong> · <time [attr.datetime]="rating.timestamp">{{ rating.timestamp | date:'mediumDate' }}</time></span>
+                <a class="action" [routerLink]="['/movies', rating.movieId, 'rate']" [attr.aria-label]="'Edit rating for ' + rating.title">Edit rating</a>
+                <button class="action" type="button" [disabled]="change.pending()" (click)="remove(rating)" [attr.aria-label]="'Remove rating for ' + rating.title">Remove</button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">{{ result.total ? 'No ratings on this page.' : 'No ratings yet. Open a movie and choose Rate movie to start your film journal.' }}</p>
+        }
+        @if (result.page > 0 || result.total > result.size) {
+          <nav class="action-row" aria-label="Rating history pages">
+            <button class="action" [disabled]="!result.page || change.pending()" (click)="page.set(result.page - 1)">Previous</button>
+            <span class="number" aria-live="polite">Page {{ result.page + 1 }} · {{ result.total }} ratings</span>
+            <button class="action" [disabled]="(result.page + 1) * result.size >= result.total || change.pending()" (click)="page.set(result.page + 1)">Next</button>
+          </nav>
+        }
+      }
+    }
   </section>
 </main>

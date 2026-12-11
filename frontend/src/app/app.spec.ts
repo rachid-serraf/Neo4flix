@@ -25,7 +25,7 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('loads the rating page movie from the API and shows that personal ratings are unavailable', async () => {
+  it('shows the movie and a sign-in link without requesting a guest rating', async () => {
     const harness = await RouterTestingHarness.create();
     const http = TestBed.inject(HttpTestingController);
     const navigation = harness.navigateByUrl(`/movies/${movie.id}/rate`);
@@ -34,7 +34,9 @@ describe('App', () => {
     await navigation;
 
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(`Rate ${movie.title}`);
-    expect(harness.routeNativeElement?.textContent).toContain('Submitting personal ratings isn’t available yet.');
+    expect(harness.routeNativeElement?.textContent).toContain('Log in to rate this movie.');
+    expect(harness.routeNativeElement?.querySelector('app-library-sign-in a')?.getAttribute('href')).toContain('/login?returnTo=');
+    http.expectNone(`/api/ratings/me/${movie.id}`);
     http.verify();
   });
 

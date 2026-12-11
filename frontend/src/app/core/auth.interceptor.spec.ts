@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from './api-config';
-import { AuthSession } from './auth-session';
+import { AuthService } from './service/auth.service';
 import { authInterceptor } from './auth.interceptor';
 
 const tokenKey = 'neo4flix.token';
@@ -12,7 +12,7 @@ const profile = { id: 'user-1', username: 'fan', email: 'fan@example.test', role
 describe('Gateway authentication', () => {
   let client: HttpClient;
   let http: HttpTestingController;
-  let session: AuthSession;
+  let session: AuthService;
 
   beforeEach(() => {
     localStorage.setItem(tokenKey, 'saved-token');
@@ -22,7 +22,7 @@ describe('Gateway authentication', () => {
     ] });
     client = TestBed.inject(HttpClient);
     http = TestBed.inject(HttpTestingController);
-    session = TestBed.inject(AuthSession);
+    session = TestBed.inject(AuthService);
   });
 
   afterEach(() => {

@@ -3,8 +3,32 @@
     description="The films you want to come back to, collected in one place." />
   <section class="frame page-section">
     <div class="section-line">
-      <div><h2 class="section-title">Saved movies</h2><p class="muted">Saving and viewing watchlist movies isn’t available yet.</p></div>
+      <h2 class="section-title">Saved movies</h2>
       <a class="action" routerLink="/search">Browse movies</a>
     </div>
+    @if (!auth.token()) {
+      <app-library-sign-in message="Log in to see your watchlist." />
+    } @else {
+      <app-library-feedback [state]="list.change.feedback()" />
+      @if (list.entries.error()) {
+        <app-error-state title="Unable to load your watchlist" [message]="loadError()" (retry)="list.entries.reload()" />
+      } @else if (!list.entries.hasValue()) {
+        <p class="muted" role="status">Loading your watchlist…</p>
+      } @else if (!list.entries.value().length) {
+        <p class="muted">Your watchlist is empty. Open a movie and choose Add to watchlist to save it here.</p>
+      } @else {
+        <ul class="library-list" aria-label="Saved movies">
+          @for (entry of list.entries.value(); track entry.movieId) {
+            <li appLibraryRow [entry]="entry">
+              <span metadata>Saved <time [attr.datetime]="entry.addedAt">{{ entry.addedAt | date:'mediumDate' }}</time></span>
+              <button class="action" type="button" [attr.aria-label]="'Remove ' + entry.title + ' from watchlist'"
+                [disabled]="list.change.pending()" (click)="list.remove(entry.movieId, entry.title)">
+                {{ list.change.pending() && list.change.feedback()?.movieId === entry.movieId ? 'Removing…' : 'Remove' }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
   </section>
 </main>

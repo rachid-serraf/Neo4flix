@@ -1,20 +1,27 @@
-import { Component, input, linkedSignal } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 
 @Component({
   selector: 'app-star-picker',
-  template: `<fieldset><legend>Your rating</legend><div class="stars">
-    @for (star of stars; track star) { <label [class.lit]="star <= score()"><input type="radio" name="movie-rating" [value]="star" [checked]="score() === star" (change)="score.set(star)" [attr.aria-label]="star + ' out of 5 stars'" />
-      <svg class="icon" aria-hidden="true"><use href="icons.svg#star" /></svg></label> }
-    </div><p aria-live="polite">{{ score() ? score() + ' / 5 · ' + labels[score() - 1] : 'Choose a star to rate this film' }}</p></fieldset>`,
+  template: `<fieldset [disabled]="disabled()"><legend>Your rating</legend>
+    <p>Choose 0.5 to 5 stars.</p><div class="stars">
+    @for (star of stars; track star) {
+      <label [class.selected]="star === score()">
+        <input type="radio" name="movie-rating" [value]="star" [checked]="score() === star" required
+          (change)="score.set(star)" [attr.aria-label]="star + ' out of 5 stars'" />
+        {{ star }} <svg class="icon" aria-hidden="true"><use href="icons.svg#star" /></svg>
+      </label>
+    }</div></fieldset>`,
   styles: `fieldset { margin: 0; padding: 18px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-low); }
-    legend { padding-inline: 6px; font: 600 16px var(--heading); } .stars { display: flex; gap: 4px; flex-wrap: wrap; }
-    label { display: grid; place-items: center; position: relative; width: clamp(36px, 9vw, 48px); height: 46px; border-radius: 8px; color: var(--outline-variant); font-size: 30px; }
-    .lit { color: var(--star); } label:has(:focus-visible) { outline: 2px solid var(--accent); }
-    input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; } p { margin-top: 8px; color: var(--on-surface-variant); font-size: 13px; }`,
+    legend { padding-inline: 6px; font: 600 16px var(--heading); } p { margin-bottom: var(--g-md); color: var(--on-surface-variant); }
+    .stars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 24rem; }
+    label { display: flex; align-items: center; justify-content: center; gap: 2px; position: relative; min-height: 44px;
+      border: 1px solid var(--outline-variant); border-radius: var(--r); font-size: .875rem; }
+    label:hover { border-color: var(--accent); } .selected { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+    label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }`,
 })
 export class StarPicker {
-  readonly initial = input(0);
-  protected readonly score = linkedSignal(() => this.initial());
-  protected readonly stars = [1, 2, 3, 4, 5];
-  protected readonly labels = ['Not for me', 'Fair', 'Good', 'Great', 'Loved it'];
+  readonly score = model<number | null>(null);
+  readonly disabled = input(false);
+  protected readonly stars = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 }

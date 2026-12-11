@@ -1,4 +1,5 @@
 @let film = movie();
+@let score = community();
 @let releaseDate = film.releaseDate;
 @let releaseYear = film.releaseYear ?? releaseDate?.slice(0, 4);
 <app-film-layout class="dossier" [movie]="film" [backdrop]="film.backdropUrl">
@@ -33,12 +34,15 @@
     <div>
       <dt>Neo4flix rating</dt>
       <dd>
-        @if (film.averageRating !== null) {
-          <span class="rating"><svg class="icon" aria-hidden="true"><use href="icons.svg#star" /></svg>{{ film.averageRating | number:'1.0-2' }} / 5</span>
+        @if (score.averageRating !== null) {
+          <span class="rating"><svg class="icon" aria-hidden="true"><use href="icons.svg#star" /></svg>{{ score.averageRating | number:'1.0-2' }} / 5</span>
         } @else {
           <span>Not rated yet</span>
         }
-        <small>{{ film.ratingCount | number }} {{ film.ratingCount === 1 ? 'rating' : 'ratings' }}</small>
+        <small>{{ score.ratingCount | number }} {{ score.ratingCount === 1 ? 'rating' : 'ratings' }}</small>
+        @if (auth.token() && summary.error()) {
+          <small>Showing the catalog score. <button type="button" class="text-link" (click)="summary.reload()">Retry live ratings</button></small>
+        }
       </dd>
     </div>
     @if (film.tmdbVoteAverage !== null || film.tmdbVoteCount !== null) {
@@ -61,7 +65,27 @@
     <p class="synopsis">{{ film.description || 'No synopsis is available for this movie.' }}</p>
   </section>
 
-  <!-- TODO: Add watchlist, personal rating, and friend sharing actions when those endpoints are available. -->
+  @if (!auth.token()) {
+    <app-library-sign-in message="Log in to rate this movie or save it to your watchlist." />
+  } @else {
+    <div class="action-row" aria-label="Your movie actions" role="group">
+      <a class="action primary" [routerLink]="['/movies', film.id, 'rate']">Rate movie</a>
+      @if (list.entries.error()) {
+        <span class="muted">Couldn’t load your watchlist.</span>
+        <button type="button" class="action" (click)="list.entries.reload()">Retry watchlist</button>
+      } @else if (!list.entries.hasValue()) {
+        <span role="status" class="muted">Loading your watchlist…</span>
+      } @else {
+        @let saved = list.savedIds().has(film.id);
+        <button type="button" class="action" [disabled]="list.change.pending()"
+          (click)="saved ? list.remove(film.id, film.title) : list.add(film.id, film.title)">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#heart" /></svg>
+          {{ list.change.pending() && list.change.feedback()?.movieId === film.id ? 'Updating watchlist…' : saved ? 'Remove from watchlist' : 'Add to watchlist' }}
+        </button>
+      }
+    </div>
+    @if (list.change.feedback()?.movieId === film.id) { <app-library-feedback [state]="list.change.feedback()" /> }
+  }
   <div class="references">
     <span class="number muted">Catalog ID: {{ film.id }}</span>
     @if (imdbTitleId() || film.tmdbId) {

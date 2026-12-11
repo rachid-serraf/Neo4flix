@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 function messageFor(response: HttpErrorResponse, path: string): string {
   switch (response.status) {
@@ -27,4 +28,9 @@ export class ApiError extends Error {
 
 export function errorMessage(error: unknown, fallback = 'Something went wrong while loading movies.'): string {
   return error instanceof ApiError ? error.message : fallback;
+}
+
+// For optional relationships: a missing personal rating or an already removed entry.
+export function absentOn404(error: unknown) {
+  return error instanceof ApiError && error.status === 404 ? of(null) : throwError(() => error);
 }

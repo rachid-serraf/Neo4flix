@@ -2,6 +2,21 @@
 <app-film-layout [movie]="film" [backTo]="['/movies', film.id]" backLabel="Movie details">
   <span class="eyebrow">Your library / Rating editor</span>
   <h1 class="page-title">Rate {{ film.title }}</h1>
-  <p class="muted">Submitting personal ratings isn’t available yet.</p>
+  @if (!auth.token()) {
+    <app-library-sign-in message="Log in to rate this movie." />
+  } @else if (existing.error()) {
+    <app-error-state title="Unable to load your rating" [message]="loadError()" (retry)="existing.reload()" />
+  } @else if (!existing.hasValue()) {
+    <p role="status" class="muted">Loading your rating…</p>
+  } @else {
+    <form class="form-stack" (submit)="save($event)" [attr.aria-busy]="change.pending()">
+      <app-star-picker [score]="draft()" (scoreChange)="draft.set($event); change.clear()" [disabled]="change.pending()" />
+      <div class="action-row">
+        <button type="submit" class="action primary" [disabled]="change.pending()">{{ change.pending() ? 'Updating…' : 'Save rating' }}</button>
+        @if (existing.value()) { <button type="button" class="action" [disabled]="change.pending()" (click)="remove()">Remove rating</button> }
+      </div>
+      <app-library-feedback [state]="change.feedback()" />
+    </form>
+  }
   <div class="action-row"><a class="action" routerLink="/ratings">View my ratings</a></div>
 </app-film-layout>

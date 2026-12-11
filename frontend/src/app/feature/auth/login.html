@@ -7,5 +7,5 @@
     <button type="submit" class="action primary" [disabled]="submitting()">{{ submitting() ? 'Logging in…' : 'Log in' }}</button>
     <!-- TODO: Add single sign-on when the user service supports it. -->
   </form>
-  <p class="muted">New to Neo4flix? <a class="text-link" routerLink="/register">Create an account</a></p>
+  <p class="muted">New to Neo4flix? <a class="text-link" routerLink="/register" queryParamsHandling="preserve">Create an account</a></p>
 </app-auth-layout>

@@ -1,9 +1,8 @@
 import {
-  afterRenderEffect, booleanAttribute, computed, DestroyRef, Directive, ElementRef, inject, input, signal,
+  afterRenderEffect, booleanAttribute, computed, Directive, ElementRef, inject, input, signal,
 } from '@angular/core';
-import { neutralPoster, posterColor } from './poster-color';
-
-const paletteOwners = new WeakMap<Document, HTMLImageElement>();
+import { posterColor } from './poster-color';
+import { rememberPosterColor } from './remembered-theme';
 
 @Directive({
   selector: 'img[appArtworkTheme]',
@@ -40,10 +39,8 @@ export class ArtworkTheme {
   protected readonly unavailable = computed(() => !this.artworkSource() || this.failedSource() === this.artworkSource());
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.clearColor());
     afterRenderEffect(() => {
-      if (!this.appArtworkTheme() || !this.imageSrc()) this.clearColor();
-      else if (this.image.complete && this.image.naturalWidth) this.sample();
+      if (this.appArtworkTheme() && this.imageSrc() && this.image.complete && this.image.naturalWidth) this.sample();
     });
   }
 
@@ -56,45 +53,25 @@ export class ArtworkTheme {
     const source = this.artworkSource();
     if (this.useCors()) this.corsRejected.set(source);
     else this.failedSource.set(source);
-    this.fallback();
   }
 
   private sample(): void {
     const url = this.image.currentSrc || this.image.src;
     if (!this.appArtworkTheme() || !url) return;
     if (this.palette?.url === url) {
-      this.setColor(this.palette.color);
+      rememberPosterColor(this.image.ownerDocument, this.palette.color);
       return;
     }
     const canvas = this.image.ownerDocument.createElement('canvas');
     canvas.width = canvas.height = 40;
     try {
       const ctx = canvas.getContext('2d');
-      if (!ctx) return this.fallback();
+      if (!ctx) return;
       ctx.drawImage(this.image, 0, 0, 40, 40);
       this.palette = { url, color: posterColor(ctx.getImageData(0, 0, 40, 40).data) };
-      this.setColor(this.palette.color);
+      rememberPosterColor(this.image.ownerDocument, this.palette.color);
     } catch {
-      // Fall back when the image cannot be read by the canvas.
-      this.fallback();
+      // Artwork that cannot be sampled leaves the last theme in place.
     }
-  }
-
-  private fallback(): void {
-    this.palette = undefined;
-    if (this.appArtworkTheme()) this.setColor(neutralPoster);
-  }
-
-  private setColor(color: string): void {
-    const document = this.image.ownerDocument;
-    paletteOwners.set(document, this.image);
-    document.documentElement.style.setProperty('--poster', color);
-  }
-
-  private clearColor(): void {
-    const document = this.image.ownerDocument;
-    if (paletteOwners.get(document) !== this.image) return;
-    paletteOwners.delete(document);
-    document.documentElement.style.removeProperty('--poster');
   }
 }
