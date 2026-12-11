@@ -1,9 +1,70 @@
-# Local secrets and Docker Compose configuration
+# --- Secrets / local config ---
 .env
+.env.*
+!.env.example
+*.local
 
-# Neo4j local database files
+# --- Neo4j local data ---
 neo4j/
-
-.idea
-
 backend/db/data/
+*.dump
+*.backup
+
+# --- Java / Gradle ---
+.gradle/
+build/
+!**/src/**/build/
+out/
+!**/src/**/out/
+bin/
+!**/src/**/bin/
+target/
+.kotlin/
+*.class
+*.hprof
+*.log
+
+# --- Node / Angular ---
+node_modules/
+dist/
+.angular/
+coverage/
+.cache/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- IDEs / editors ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.fleet/
+.history/
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- Misc ---
+*.pid
+*.tmp
