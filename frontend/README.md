@@ -1,59 +1,28 @@
-# Frontend
+# Neo4flix UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.1.
+Run `npm ci` and `npm start` from this directory, then open <http://localhost:4200>.
+The Angular UI runs independently of the backend.
 
-## Development server
+| Route | UI preview |
+| --- | --- |
+| `/` | Switch featured artwork and browse the complete sample catalog |
+| `/login`, `/register` | Sign-in and registration forms |
+| `/search` | Quick search, genre, release year, and date-range fields |
+| `/movies/:id` | Synopsis, release date, genres, runtime, average rating, and library actions |
+| `/ratings`, `/movies/:id/rate` | Personal rating history and a new/edit star picker |
+| `/recommendations` | Sample personalized picks, match reasons, and filters |
+| `/watchlist` | Saved-film layout |
+| `/movies/:id/share` | Friend picker and optional recommendation note |
+| `/states` | Loading, empty, and error layouts |
 
-To start a local development server, run:
+Pages are grouped by feature under `src/app/`. Shared navigation and page layouts live in `layout/`; poster and card components live in `catalog/`. `catalog/movie-previews.ts` contains the sample films, ratings, watchlist, and recommendation examples.
 
-```bash
-ng serve
-```
+The forms and collections are presentation previews. Navigation, field selections, watchlist checkboxes, and the star picker can be tried locally. Authentication, persisted ratings and watchlists, result filtering, and sending recommendations are left for the API integration. Credentials are never submitted or saved.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Artwork-driven themes
 
-## Code scaffolding
+Select **Crimson Noir** in the home page’s **Poster palette** control to try a red theme. The `appArtworkTheme` directive samples the lead image into a 40×40 canvas. `theme/poster-color.ts` finds its dominant hue; the `--poster` CSS token then colors surfaces, accents, buttons, borders, and focus rings. Grid thumbnails do not override the page theme. Neutral or unreadable images get a neutral palette. To theme a future page, place `appArtworkTheme` on its lead image (or pass `[lead]="true"` to `app-movie-poster`).
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The export’s image URLs require a Google sign-in. The hero, featured poster, and avatar use crops of its bundled dashboard reference; the remaining posters are local illustrations in `public/artwork/`. The three design-system fonts are bundled in `src/fonts/`, with licenses in `public/font-licenses/`.
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Run `npm run build` for a production build and `npm test -- --watch=false` for the unit tests.

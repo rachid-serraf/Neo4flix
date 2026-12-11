@@ -1,0 +1,9 @@
+<app-auth-layout [movie]="poster" heading="Welcome back" description="Log in to return to your watchlist, ratings, and recommendations.">
+  <form class="form-stack" aria-label="Log in" (submit)="$event.preventDefault()">
+    <label class="field">Email address<input type="email" autocomplete="username" placeholder="you@example.com" required /></label>
+    <label class="field">Password<input type="password" autocomplete="current-password" placeholder="Enter your password" required /></label>
+    <button type="button" class="action primary" disabled>Log in</button>
+    <button type="button" class="action" disabled>Continue with single sign-on</button>
+  </form>
+  <p class="muted">New to Neo4flix? <a class="text-link" routerLink="/register">Create an account</a></p>
+</app-auth-layout>

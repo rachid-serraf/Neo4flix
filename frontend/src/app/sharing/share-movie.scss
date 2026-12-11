@@ -1,0 +1,4 @@
+fieldset { border: 0; padding: 0; margin: 0; } legend { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.friends { display: flex; flex-wrap: wrap; gap: 8px; } label:not(.field) { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface-low); font-size: 13px; cursor: pointer; }
+label:has(:checked) { border-color: var(--accent); } input { width: 16px; height: 16px; }
+.initials { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--accent); background: var(--surface-highest); font: 500 11px var(--mono); }

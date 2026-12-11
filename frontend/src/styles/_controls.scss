@@ -1,0 +1,38 @@
+@use 'breakpoints' as bp;
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  color: var(--accent); font: 600 11px/16px 'Instrument Sans', sans-serif;
+  text-transform: uppercase; letter-spacing: .16em;
+}
+.eyebrow::before { content: ''; width: 20px; height: 2px; background: currentColor; }
+.action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 9px 18px; border: 1px solid var(--hairline); border-radius: var(--r-full);
+  background: var(--surface-high); color: var(--on-surface); font-size: 14px; font-weight: 600;
+}
+.action.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+button.action:enabled, a.action { cursor: pointer; }
+.action:enabled:hover, a.action:hover { border-color: var(--accent); }
+button.action:disabled { cursor: default; opacity: .72; }
+.text-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.muted { color: var(--on-surface-variant); }
+.page-title { font-size: clamp(32px, 4.3vw, 60px); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
+.section-title { font-size: clamp(21px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -.035em; }
+.page-section { padding-block: clamp(24px, 4vw, 48px); display: grid; gap: 24px; }
+.section-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.field { min-width: 0; display: grid; align-content: start; gap: 7px; color: var(--on-surface); font-size: 13px; font-weight: 600; }
+.field :is(input, select, textarea) {
+  min-width: 0; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--r);
+  border: 1px solid var(--outline-variant); background: var(--surface-lowest); color: var(--on-surface);
+  font: 400 15px/1.45 'Instrument Sans', sans-serif;
+}
+.field textarea { resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: var(--on-surface-variant); opacity: .75; }
+.field small { font-weight: 400; color: var(--on-surface-variant); }
+.form-stack { display: grid; gap: 16px; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+.poster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g-md); }
+@media (min-width: bp.$tablet) { .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g-lg); } }
+@media (min-width: bp.$desktop) { .poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g-xl); } }

@@ -1,0 +1,12 @@
+@let film = movie();
+<app-film-layout [movie]="film" [backTo]="['/movies', film.id]" backLabel="Movie details">
+  <span class="eyebrow">Recommendations / Share</span><h1 class="page-title">Share with friends</h1>
+  <p class="muted">Recommend <strong>{{ film.title }}</strong> and add a note about why you picked it.</p>
+  <form class="form-stack" (submit)="$event.preventDefault()">
+    <fieldset><legend>Choose friends</legend><div class="friends">@for (friend of friends; track friend.name) {
+      <label><span class="initials" aria-hidden="true">{{ friend.initials }}</span><span>{{ friend.name }}</span><input type="checkbox" /></label>
+    }</div></fieldset>
+    <label class="field">Personal note (optional)<textarea rows="3" placeholder="I thought of you when I watched this…"></textarea></label>
+    <div class="action-row"><button type="button" class="action primary" disabled><svg class="icon" aria-hidden="true"><use href="icons.svg#share" /></svg>Send recommendation</button></div>
+  </form>
+</app-film-layout>

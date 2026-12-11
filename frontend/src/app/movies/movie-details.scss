@@ -1,0 +1,5 @@
+.synopsis { color: var(--on-surface-variant); max-width: 57ch; font-size: clamp(16px, 2vw, 19px); line-height: 1.55; }
+.facts { display: flex; align-items: start; flex-wrap: wrap; gap: 16px 32px; margin: 0; padding-block: 18px; border-block: 1px solid var(--hairline); }
+dt { color: var(--on-surface-variant); font-size: 12px; } dd { margin: 4px 0 0; font-weight: 600; }
+.personal { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-low); }
+.personal h2 { margin-top: 5px; font-size: 20px; } nav a:hover { color: var(--accent); }

@@ -1,0 +1,11 @@
+<main>
+  <app-collection-heading [movie]="poster" eyebrow="Discovery / Catalog" heading="Search movies"
+    description="Look up a title, explore a genre, or narrow the catalog to a release window." />
+  <section class="frame page-section">
+    <app-discovery-filters [withQuery]="true" [query]="q() ?? ''" [genre]="genre() ?? ''" />
+    <div class="section-line"><h2 class="section-title">Sample results</h2><span class="number">{{ movies.length }} TITLES</span></div>
+    <div class="poster-grid">
+      @for (movie of movies; track movie.id) { <app-movie-card [movie]="movie" /> }
+    </div>
+  </section>
+</main>

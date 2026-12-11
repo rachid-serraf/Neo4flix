@@ -1,0 +1,25 @@
+@use '../../styles/breakpoints' as bp;
+:host { display: block; min-width: 0; }
+article { height: 100%; padding-bottom: 6px; border-radius: var(--r-md); background: var(--surface-low); }
+.poster { position: relative; }
+.cover { display: block; border-radius: var(--r-md) var(--r-md) 0 0; }
+.heart, .match { position: absolute; top: 8px; }
+.heart { right: 8px; }
+.match { left: 8px; padding-inline: 8px; }
+.caption { display: grid; grid-template-areas: 'title title' 'rating year'; align-items: start; gap: 5px; padding: 10px; }
+h3 { grid-area: title; font-size: 15px; line-height: 1.25; font-weight: 600; }
+h3 a:hover { color: var(--accent); }
+.year { grid-area: year; justify-self: end; color: var(--on-surface-variant); }
+.rating { grid-area: rating; }
+.genres { grid-area: genres; display: none; flex-wrap: wrap; gap: 4px; padding-top: 3px; }
+.genres .pill { padding: 3px 8px; }
+.suggestion { display: grid; gap: 7px; padding: 0 10px 10px; color: var(--on-surface-variant); font-size: 12px; }
+.suggestion a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
+@media (min-width: bp.$tablet) {
+  .caption { grid-template-areas: 'title year' 'rating rating' 'genres genres'; padding: var(--g-md); }
+  h3 { font-size: 16px; } .genres { display: flex; }
+  .suggestion { padding-inline: var(--g-md); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  article { transition: transform 120ms ease-out; } article:hover { transform: translateY(-3px); }
+}

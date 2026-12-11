@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <defs>
+    <radialGradient id="fog" cx="55%" cy="45%" r="70%"><stop stop-color="#ff8576"/><stop offset=".39" stop-color="#a83853"/><stop offset="1" stop-color="#1d152d"/></radialGradient>
+    <linearGradient id="street" x2=".1" y2="1"><stop stop-color="#75334b"/><stop offset="1" stop-color="#171a2e"/></linearGradient>
+    <pattern id="panes" width="14" height="16" patternUnits="userSpaceOnUse"><path d="M2 3h5v2H2z" fill="#e86972" opacity=".68"/><path d="M9 3h2v2H9zM2 8h7v1H2z" fill="#744056"/></pattern>
+    <pattern id="rain" width="33" height="47" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><path d="M8 2v13m14 19v7" stroke="#ffc4ad" opacity=".16" stroke-width=".8"/></pattern>
+    <path id="blocks" d="M0 0h30v33h26v13h17v59h26v69h21v55h23v49h19v63H0ZM360 0h-37v62h-18v26h-25v75h-24v25h-14v56h-21v49h-17v48h156z"/>
+  </defs>
+  <path fill="url(#fog)" d="M0 0h360v540H0z"/><circle cx="193" cy="167" r="57" fill="#ffb398" opacity=".7"/>
+  <path d="M0 288h88v-77h17v-32h20v23h14v57h28v-83h12v-35h3v35h9v99h14v-53h16v-38h13v85h29v-82h39v-31h32v122h26v115H0z" fill="#78384f"/>
+  <use href="#blocks" fill="#342239"/><use href="#blocks" fill="url(#panes)"/>
+  <path d="M0 68 38 84v163l35 10v-69l35 14v105l26 6v33H0zM360 87l-42 19v128l-24 8v-51l-31 12v91l-27 9v39h124z" fill="#251e30"/>
+  <g fill="none" stroke-linecap="round"><path d="m47 113 12 3v89l-12-2z" stroke="#fa5469" stroke-width="3"/><path d="m50 126 6 2m-6 9 6 2m-6 11 6 2m-6 11 6 2m-6 11 6 2" stroke="#ff9889" stroke-width="2"/><path d="m303 152-8 3v66l8-2zM80 251l17 4" stroke="#da5976" stroke-width="3"/><path d="m324 244 30-9m-28 17 28-8" stroke="#9d96ad" stroke-width="2"/></g>
+  <path d="M0 335q181-26 360 0v205H0z" fill="url(#street)"/>
+  <path d="m55 331 48-3-77 146H0v-49zm237-1 14 1 54 89v42z" fill="#e1576d" opacity=".44"/>
+  <path d="m161 329 31-1 38 125-122 24z" fill="#fd9c95" opacity=".19"/>
+  <g stroke="#222034" fill="none" opacity=".85"><path d="M0 372h80m36-18h61m56 6h80m-252 40h103m68-17h83M24 435h111m102 18h123" stroke-width="3"/><path d="m0 171 85 28 94 24 80-29 101-43"/></g>
+  <g fill="#241c2b"><path d="M165 273q15-24 31 0z"/><path d="M179 271h1v37h-1z"/><circle cx="185" cy="283" r="5"/><path d="m181 289 8-1 6 25-5 1 2 17h-4l-3-16-2 16h-4l2-22-6-1z"/></g>
+  <path fill="url(#rain)" d="M0 0h360v540H0z"/>
+</svg>

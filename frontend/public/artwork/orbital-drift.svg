@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <defs>
+    <linearGradient id="space" x2=".6" y2="1"><stop stop-color="#080e24"/><stop offset=".52" stop-color="#273551"/><stop offset="1" stop-color="#7787a2"/></linearGradient>
+    <linearGradient id="earth" x1=".4" y1="0" x2=".62" y2=".45"><stop stop-color="#d7edf7"/><stop offset=".09" stop-color="#8cacc6"/><stop offset=".46" stop-color="#455d7a"/><stop offset="1" stop-color="#16253c"/></linearGradient>
+    <linearGradient id="metal" x2=".6" y2="1"><stop stop-color="#fff1d8"/><stop offset=".5" stop-color="#b8b5a9"/><stop offset="1" stop-color="#5e6b78"/></linearGradient>
+    <pattern id="stars" width="97" height="121" patternUnits="userSpaceOnUse"><g fill="#dee3ec"><circle cx="9" cy="16" r=".7"/><circle cx="74" cy="28" r="1.2"/><circle cx="39" cy="81" r=".6"/><circle cx="14" cy="97" r=".9"/><circle cx="58" cy="117" r=".5"/></g></pattern>
+  </defs>
+  <path fill="url(#space)" d="M0 0h360v540H0z"/><path fill="url(#stars)" d="M0 0h360v540H0z"/>
+  <g fill="none" stroke="#a3bacf" opacity=".26"><ellipse cx="225" cy="139" rx="228" ry="64" transform="rotate(-34 225 139)"/><ellipse cx="225" cy="139" rx="238" ry="69" transform="rotate(-34 225 139)" stroke-dasharray="2 7"/></g>
+  <circle cx="93" cy="125" r="17" fill="#c6c1ae"/><path d="M89 109q19 17 9 32c18-7 17-29-9-32" fill="#7f8796"/>
+  <path d="M-30 397Q64 244 390 248v292H0z" fill="url(#earth)" stroke="#d1eaf3" stroke-width="4"/>
+  <g fill="none" stroke="#b8cdd8" opacity=".53"><path d="M-6 382q50-48 117-70t190-35m-234 69q97-56 183-51t135-20m-245 55c48-16 83-15 116-28m43-18 49-5" stroke-width="5"/><path d="M23 389q74-41 115-39t98-25 110-19" stroke-width="3"/></g>
+  <path d="M-8 217c53 24 50-30 81-20s17 57 52 49 43-54 66-43" stroke="#b7ad9a" stroke-width="1.6" fill="none"/>
+  <g transform="translate(194 192) rotate(24)" stroke="#343a46" stroke-width="2" stroke-linejoin="round">
+    <rect x="-19" y="-7" width="32" height="46" rx="7" fill="#8c938f"/><path d="m-10 34-9 21-10 15 8 5 15-14 10-20 4 17 12 9 8-7-10-9-3-21z" fill="url(#metal)"/>
+    <path d="M-12-3q13-7 25 1l7 13 13-8 4 6-18 15-8-5 2 19q-14 6-27-4l3-23-12 7-12-8 3-6 10 4z" fill="url(#metal)"/>
+    <circle cy="-16" r="16" fill="url(#metal)"/><path d="M-10-21q12-9 22 0l-2 11q-16 6-22-5z" fill="#3a4654"/><path d="M-8-20q12-7 18-1" stroke="#edbd80" stroke-width="3" fill="none"/>
+    <rect x="-6" y="8" width="15" height="13" rx="2" fill="#68717d"/><path d="M-3 12h8" stroke="#d5b482"/>
+  </g>
+</svg>

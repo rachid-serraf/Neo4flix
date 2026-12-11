@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <defs>
+    <linearGradient id="sky" x2=".15" y2="1"><stop stop-color="#213e4b"/><stop offset=".4" stop-color="#72999b"/><stop offset=".62" stop-color="#e6bd86"/><stop offset="1" stop-color="#7c7566"/></linearGradient>
+    <linearGradient id="water" x2=".1" y2="1"><stop stop-color="#9c9d88"/><stop offset=".4" stop-color="#4a626b"/><stop offset="1" stop-color="#253c46"/></linearGradient>
+    <pattern id="waves" width="83" height="21" patternUnits="userSpaceOnUse"><path d="M3 3h24m16 7h33m-56 9h33" stroke="#ced0ae" opacity=".36"/></pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h360v540H0z"/><circle cx="251" cy="232" r="58" fill="#f9d79f" opacity=".85"/>
+  <g fill="#738785"><path d="m0 270 45-37 58 28 51-21 57 20 42-24 35 18 72-25v71H0z"/><path d="M0 260h11v-56h10v54h7v-29h16v28h9v-38h12v55H0zM290 254h15v-44h6v44h10v-54h9v54h30v35h-70z"/></g>
+  <path d="M0 283q120-9 360-1v258H0z" fill="url(#water)"/><path d="M0 283h360v257H0z" fill="url(#waves)"/>
+  <g stroke="#384a50" fill="none"><path d="M-18 249q63-24 114-115 55 130 138 140 60 6 102-60 27 47 53 50" stroke-width="3"/><path d="M-18 260q66-29 126-126 53 130 128 143 70 6 111-63" stroke-width="1.3"/><path d="M15 238v24m20-37v41m20-61v65m20-91v95m50-76v84m15-58v61m16-40v43m17-29v31m19-19v22m22-14v17m91-43v44m13-60v62" stroke-width="1.2"/></g>
+  <path d="m0 254 360 56v8L0 267z" fill="#283c45"/><path d="m0 254 360 56" stroke="#c28e66" stroke-width="3"/>
+  <g fill="#384953" stroke="#bf8d66" stroke-width="1.2"><path d="m80 129 9-1-3 200-10 8zm23-3 8-1 9 200-9 3z"/><path d="m331 211 4-1-2 116-5 2zm12-1h4l5 113-5 2z"/></g>
+  <path d="m86 142 23-3m-25 37 27-5m-28 39 29-6m-30 40 33-7m215-11 16-1m-16 26 18-2" stroke="#43535a" stroke-width="5"/>
+  <g fill="none" stroke="#425057" stroke-width="2"><path d="m88 144 22 26-26 34 29 33-32 31m24-127-20 33 25 32-27 36m249-18 14 22-16 27"/></g>
+  <path d="m192 136 22 3 26-9 4 2-16 11 19 4 9-3 1 2-7 8-27-4-22 10-5-1 16-13-19-5z" fill="#354650"/>
+  <path d="M0 383q75-25 132 1t114-1 114-14v171H0z" fill="#273d45" opacity=".7"/>
+</svg>

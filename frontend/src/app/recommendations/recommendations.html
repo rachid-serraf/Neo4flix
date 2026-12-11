@@ -1,0 +1,15 @@
+<main>
+  <app-collection-heading [movie]="picks[0].movie" eyebrow="Discovery / For you" heading="Recommendations"
+    description="A selection inspired by what you rate, the genres you return to, and your friends’ favorites." />
+  <section class="frame page-section">
+    <app-discovery-filters />
+    <div class="section-line">
+      <h2 class="section-title">Picked for you</h2><span class="number">{{ picks.length }} SAMPLE PICKS</span>
+    </div>
+    <div class="poster-grid">
+      @for (pick of picks; track pick.movie.id) {
+        <app-movie-card [movie]="pick.movie" [match]="pick.match" [reason]="pick.reason" />
+      }
+    </div>
+  </section>
+</main>
