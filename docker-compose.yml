@@ -24,18 +24,25 @@ services:
     restart: unless-stopped
 
   neo4j-init:
-    image: neo4j:5-community
+    build:
+      context: ./backend/db
+    image: neo4flix-init:local
     depends_on:
       neo4j:
         condition: service_healthy
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: ${NEO4J_USERNAME:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      TMDB_READ_ACCESS_TOKEN: ${TMDB_READ_ACCESS_TOKEN:-}
+      TMDB_LANGUAGE: ${TMDB_LANGUAGE:-en-US}
+      TMDB_WORKERS: ${TMDB_WORKERS:-6}
+      DOWNLOAD_MOVIELENS: ${DOWNLOAD_MOVIELENS:-true}
+      TMDB_REFRESH: ${TMDB_REFRESH:-false}
+      NEO4J_CYPHER_SHELL_HISTORY: in-memory
     volumes:
-      - ./backend/db:/db:ro
-    entrypoint: ["cypher-shell"]
-    command: >
-      -a bolt://neo4j:7687
-      -u ${NEO4J_USERNAME:-neo4j}
-      -p ${NEO4J_PASSWORD}
-      -f /db/001-schema.cypher
+      - ./backend/db:/db
     restart: "no"
 
 volumes:
