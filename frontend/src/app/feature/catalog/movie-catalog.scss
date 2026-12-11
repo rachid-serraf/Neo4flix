@@ -1,0 +1,19 @@
+.section-title { margin-block: 4px; } p { font-size: 13px; }
+.chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.chips .pill { padding: 7px 14px; } .chips a:hover { color: var(--accent); }
+.catalog-pagination { text-align: center; }
+
+.loading .skeleton {
+  overflow: hidden;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 40%, transparent);
+  background: var(--surface-low);
+}
+.skeleton-poster { aspect-ratio: 2 / 3; background: var(--surface-high); }
+.skeleton-caption { display: grid; gap: var(--g-sm); padding: var(--g-md); }
+.skeleton-caption i { width: 75%; height: 16px; border-radius: var(--r); background: var(--surface-highest); }
+.skeleton-caption i + i { width: 33%; height: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .loading .skeleton { animation: pulse 1.8s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: .55; } }
+}

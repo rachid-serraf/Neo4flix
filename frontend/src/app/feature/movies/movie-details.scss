@@ -1,0 +1,17 @@
+.title-block { display: grid; justify-items: start; gap: var(--g-md); }
+.title-block h1 { overflow-wrap: anywhere; }
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--g-lg);
+  margin: 0;
+  padding-block: var(--g-lg);
+  border-block: 1px solid var(--hairline);
+}
+.facts dt, .facts small { color: var(--on-surface-variant); font-size: 12px; }
+.facts dd { margin: var(--g-xs) 0 0; font-weight: 600; }
+.facts small { display: block; margin-top: 2px; font-weight: 400; }
+.overview h2 { margin-bottom: var(--g-sm); font-size: 20px; }
+.synopsis { color: var(--on-surface-variant); max-width: 65ch; font-size: clamp(16px, 2vw, 18px); line-height: 1.6; white-space: pre-line; }
+.references { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--g-sm); }
+nav a:hover { color: var(--accent); }

@@ -1,0 +1,12 @@
+<form aria-label="Discovery filters" (submit)="submit($event)">
+  <div class="tools"><h2><svg class="icon" aria-hidden="true"><use href="icons.svg#filters" /></svg>Filters</h2><button type="reset">Reset fields</button></div>
+  <div class="fields">
+    @if (withQuery()) { <label class="field query">Title<input name="query" type="search" [value]="query()" placeholder="Enter a movie title" /></label> }
+    <label class="field">Genre<select name="genre">
+      <option value="" [selected]="!genre()">All genres</option>
+      @for (item of genres(); track item) { <option [value]="item" [selected]="item === genre()">{{ item }}</option> }
+    </select></label>
+    <label class="field">Release year<input name="year" type="number" min="1888" max="2100" [value]="year()" placeholder="Any year" /></label>
+  </div>
+  <div class="action-row"><button type="submit" class="action primary">{{ withQuery() ? 'Search movies' : 'Apply filters' }}</button></div>
+</form>

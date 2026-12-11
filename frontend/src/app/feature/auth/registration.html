@@ -1,0 +1,25 @@
+<app-auth-layout artwork="artwork/amber-dune.svg" heading="Create an account" description="Join Neo4flix with your email address.">
+  <form class="form-stack" aria-label="Create an account" [attr.aria-busy]="submitting()" (submit)="submit($event)" (input)="errorText.set(null)">
+    <div class="field">
+      <label for="register-username">Username</label>
+      <input id="register-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30"
+        pattern="[A-Za-z0-9_.\-]+" required aria-describedby="username-rules" />
+      <small id="username-rules">Use 3–30 letters, numbers, periods, underscores, or hyphens.</small>
+    </div>
+    <label class="field">Email address<input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required /></label>
+    <div class="field">
+      <label for="register-password">Password</label>
+      <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="64"
+        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{10,64}" required aria-describedby="password-rules" (input)="passwordMismatch.set(false)" />
+      <small id="password-rules">Use 10–64 characters, including upper and lowercase letters, a number, and a symbol.</small>
+    </div>
+    <label class="field">Confirm password
+      <input name="confirmPassword" type="password" autocomplete="new-password" required (input)="passwordMismatch.set(false)"
+        [attr.aria-invalid]="passwordMismatch() || null" [attr.aria-describedby]="passwordMismatch() ? 'confirm-error' : null" />
+    </label>
+    @if (passwordMismatch()) { <p class="form-error" id="confirm-error" role="alert">The passwords do not match. Enter the same password in both fields.</p> }
+    @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+    <button type="submit" class="action primary" [disabled]="submitting()">{{ submitting() ? 'Creating account…' : 'Create account' }}</button>
+  </form>
+  <p class="muted">Already a member? <a class="text-link" routerLink="/login">Log in</a></p>
+</app-auth-layout>

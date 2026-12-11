@@ -12,8 +12,6 @@ spring:
               uri: ${MOVIE_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/movies/**
-              filters:
-                - StripPrefix=1
             - id: user-service
               uri: ${USER_SERVICE_URL:http://localhost:8082}
               predicates:

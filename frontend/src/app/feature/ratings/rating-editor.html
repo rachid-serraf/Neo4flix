@@ -1,0 +1,7 @@
+@let film = movie();
+<app-film-layout [movie]="film" [backTo]="['/movies', film.id]" backLabel="Movie details">
+  <span class="eyebrow">Your library / Rating editor</span>
+  <h1 class="page-title">Rate {{ film.title }}</h1>
+  <p class="muted">Submitting personal ratings isn’t available yet.</p>
+  <div class="action-row"><a class="action" routerLink="/ratings">View my ratings</a></div>
+</app-film-layout>

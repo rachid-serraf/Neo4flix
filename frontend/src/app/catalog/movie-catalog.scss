@@ -1,9 +1,0 @@
-.section-title { margin-block: 4px; } p { font-size: 13px; }
-.chips, .state-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.chips .pill { padding: 7px 14px; } .chips a:hover { color: var(--accent); }
-.state-links { display: none; }
-@media (min-width: 64rem) {
-  .state-links { display: flex; background: var(--surface-low); border-radius: var(--r-full); padding: 4px; }
-  .state-links > span { padding-left: 10px; color: var(--on-surface-variant); font-size: 12px; }
-  .state-links a:not(.selected) { background: transparent; } .state-links a:hover { text-decoration: underline; }
-}

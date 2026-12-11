@@ -1,0 +1,21 @@
+@use '../../../styles/breakpoints' as bp;
+.hero { background: var(--surface-lowest); }
+.hero-frame { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: end; min-height: 370px; padding-block: 32px 18px; }
+.backdrop, .hero-frame::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.backdrop {
+  z-index: -2; object-fit: cover; object-position: 68% center; pointer-events: none;
+}
+.backdrop[hidden] { display: none; }
+.hero-frame::after { content: ''; z-index: -1; background: linear-gradient(0deg, var(--surface) 1%, color-mix(in srgb, var(--surface-lowest) 78%, transparent) 40%, transparent 88%); }
+.feature { display: grid; gap: 10px; }
+.feature h1 { overflow-wrap: anywhere; }
+.tags, .metadata { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.tags .pill { background: color-mix(in srgb, var(--surface-lowest) 80%, transparent); color: var(--on-surface); }
+.metadata { color: var(--on-surface-variant); font-size: 13px; gap: 14px; }
+.action-row { margin-top: 4px; }
+@media (min-width: bp.$tablet) {
+  .hero-frame { min-height: 420px; padding-block: 88px 32px; }
+  .hero-frame::after { background: linear-gradient(0deg, var(--surface), transparent 65%), linear-gradient(90deg, color-mix(in srgb, var(--surface-lowest) 93%, transparent), transparent 83%); }
+  .feature { gap: 12px; }
+}
+@media (min-width: bp.$desktop) { .hero-frame { min-height: 560px; padding-bottom: var(--section); } }

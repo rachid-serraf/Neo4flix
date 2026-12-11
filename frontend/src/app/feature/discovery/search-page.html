@@ -1,0 +1,20 @@
+@let movies = results.hasValue() ? results.value() : [];
+<main>
+  <app-collection-heading eyebrow="Discovery / Catalog" heading="Search movies"
+    description="Look up a title, explore a genre, or narrow the catalog to a release window." />
+  <section class="frame page-section">
+    <app-discovery-filters [withQuery]="true" [query]="q() ?? ''" [genre]="genre() ?? ''" [year]="year() ?? ''" />
+    <div class="section-line"><h2 class="section-title">Results</h2><span class="number">{{ movies.length }} TITLES</span></div>
+    @if (results.error()) {
+      <app-error-state [message]="errorText()" (retry)="results.reload()" />
+    } @else if (results.isLoading()) {
+      <p class="muted">Loading movies…</p>
+    } @else if (!movies.length) {
+      <p class="muted">No movies match your filters. Try another title, genre, or release year.</p>
+    } @else {
+      <div class="poster-grid">
+        @for (movie of movies; track movie.id) { <app-movie-card [movie]="movie" /> }
+      </div>
+    }
+  </section>
+</main>

@@ -1,0 +1,32 @@
+<section class="hero" aria-labelledby="featured-title">
+  <div class="frame hero-frame">
+    @if (movie(); as film) {
+      <img class="backdrop" appArtworkTheme [artworkSource]="film.backdropUrl || film.posterUrl"
+        fetchpriority="high" decoding="async" alt="" />
+      <div class="feature">
+        <span class="eyebrow">Featured movie</span>
+        <h1 class="page-title" id="featured-title">{{ film.title }}</h1>
+        @if (film.genres.length) {
+          <div class="tags">@for (genre of film.genres; track genre) { <span class="pill">{{ genre }}</span> }</div>
+        }
+        <div class="metadata">
+          @if (film.releaseYear ?? film.releaseDate?.slice(0, 4); as year) { <span class="number">{{ year }}</span> }
+          @if (runtime(); as duration) { <span>{{ duration }}</span> }
+          @if (rating(); as score) {
+            <span class="rating"><svg class="icon" aria-hidden="true"><use href="icons.svg#star" /></svg>
+              <span class="number">{{ score.value | number:'1.0-1' }} / {{ score.scale }}</span> {{ score.source }}
+            </span>
+          }
+        </div>
+        <div class="action-row"><a class="action primary" [routerLink]="['/movies', film.id]">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#ticket" /></svg>Movie details</a></div>
+      </div>
+    } @else {
+      <div class="feature">
+        <span class="eyebrow">Neo4flix</span>
+        <h1 class="page-title" id="featured-title">Discover movies</h1>
+        <p class="muted">Explore the catalog by title, genre, or release year.</p>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,16 @@
+@let film = movie();
+<article>
+  <a class="cover" [routerLink]="['/movies', film.id]" [attr.aria-label]="'Movie details: ' + film.title"><app-movie-poster [movie]="film" /></a>
+  <div class="caption">
+    <h3><a [routerLink]="['/movies', film.id]">{{ film.title }}</a></h3>
+    <span class="number year">{{ film.releaseYear ?? film.releaseDate?.slice(0, 4) }}</span>
+    @if (rating(); as score) {
+      <span class="rating"><svg class="icon" aria-hidden="true"><use href="icons.svg#star" /></svg>
+        <span class="number"><span class="sr-only">{{ score.source }} rating: </span>{{ score.value | number:'1.0-1' }} / {{ score.scale }}</span>
+      </span>
+    }
+    <div class="genres">
+      @for (genre of film.genres; track genre) { <span class="pill">{{ genre }}</span> }
+    </div>
+  </div>
+</article>

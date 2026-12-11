@@ -30,13 +30,13 @@ public class MovieQueryRepository {
         OPTIONAL MATCH (m)-[:IN_GENRE]->(g:Genre)
         WITH m, collect(g.name) AS genres
         OPTIONAL MATCH (:User)-[r:RATED]->(m)
-        RETURN m.id AS id, m.title AS title, m.releaseYear AS releaseYear,
-               genres, avg(r.rating) AS averageRating, count(r) AS ratingCount,
+        RETURN toString(m.id) AS id, m.title AS title, m.releaseYear AS releaseYear,
+               genres, avg(r.value) AS averageRating, count(r) AS ratingCount,
                m.description AS description, m.posterUrl AS posterUrl,
                m.backdropUrl AS backdropUrl, m.imdbId AS imdbId,
                m.tmdbId AS tmdbId, m.releaseDate AS releaseDate, m.runtime AS runtime,
                m.tmdbVoteAverage AS tmdbVoteAverage, m.tmdbVoteCount AS tmdbVoteCount
-        """;                                               // r.rating: verify
+        """;
 
     public List<MovieResponse> search(String title, String genre, Integer year, int skip, int limit) {
         String cypher = FILTER + """
@@ -55,7 +55,7 @@ public class MovieQueryRepository {
     }
 
     public Optional<MovieResponse> findOne(String id) {
-        return client.query("MATCH (m:Movie {id: $id}) " + ENRICH)
+        return client.query("MATCH (m:Movie) WHERE toString(m.id) = $id " + ENRICH)
                 .bind(id).to("id").fetchAs(MovieResponse.class)
                 .mappedBy((ts, rec) -> map(rec)).one();
     }

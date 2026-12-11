@@ -1,0 +1,5 @@
+@let film = movie();
+<app-film-layout [movie]="film" [backTo]="['/movies', film.id]" backLabel="Movie details">
+  <span class="eyebrow">Recommendations / Share</span><h1 class="page-title">Share with friends</h1>
+  <p class="muted">Sharing <strong>{{ film.title }}</strong> with friends isn’t available yet.</p>
+</app-film-layout>

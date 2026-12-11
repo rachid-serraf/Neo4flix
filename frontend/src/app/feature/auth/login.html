@@ -1,0 +1,11 @@
+<app-auth-layout artwork="artwork/crimson-noir.svg" heading="Welcome back" description="Log in to your Neo4flix account.">
+  @if (registeredEmail) { <p role="status">Account created. Log in to continue.</p> }
+  <form class="form-stack" aria-label="Log in" [attr.aria-busy]="submitting()" (submit)="submit($event)" (input)="errorText.set(null)">
+    <label class="field">Email address<input name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" [value]="registeredEmail ?? ''" required /></label>
+    <label class="field">Password<input name="password" type="password" autocomplete="current-password" required /></label>
+    @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+    <button type="submit" class="action primary" [disabled]="submitting()">{{ submitting() ? 'Logging in…' : 'Log in' }}</button>
+    <!-- TODO: Add single sign-on when the user service supports it. -->
+  </form>
+  <p class="muted">New to Neo4flix? <a class="text-link" routerLink="/register">Create an account</a></p>
+</app-auth-layout>

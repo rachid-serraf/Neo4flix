@@ -1,0 +1,7 @@
+:host { position: relative; display: block; aspect-ratio: 2 / 3; container-type: inline-size; overflow: hidden; border-radius: inherit; background: var(--surface-high); }
+img { width: 100%; height: 100%; object-fit: cover; }
+img[hidden] { display: none; }
+img:not([hidden]) + .placeholder { display: none; }
+.placeholder { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--g-sm); padding: var(--g-lg); color: var(--on-surface-variant); text-align: center; }
+.placeholder .icon { color: var(--accent); font-size: 18cqw; }
+.placeholder span { font: 600 clamp(13px, 9cqw, 26px)/1.2 var(--heading); text-wrap: balance; overflow-wrap: anywhere; }

@@ -1,5 +1,0 @@
-:host { position: relative; display: block; aspect-ratio: 2 / 3; container-type: inline-size; overflow: hidden; border-radius: inherit; background: var(--surface-high); }
-img { width: 100%; height: 100%; object-fit: cover; }
-.print { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 12% 7% 15%; background: linear-gradient(0deg, #030807e0, transparent 45%, transparent 87%, #03080755); color: #fff7df; text-align: center; text-shadow: 0 1px 8px #0007; text-transform: uppercase; }
-.print small { font-size: 2.3cqw; font-weight: 600; letter-spacing: .4em; }
-.print span { max-width: 10ch; font: 500 11cqw/.97 Georgia, serif; letter-spacing: -.045em; text-wrap: balance; }

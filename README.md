@@ -132,7 +132,7 @@ docker compose up --build -d
 
 | Service | Base Path | Responsibilities |
 | :--- | :--- | :--- |
-| **User Service** | `/api/users`, `/api/auth` | Registration, login, JWT issuance, 2FA setup/verification, friend connections |
+| **User Service** | `/users/auth`, `/users/me` | Registration, login, JWT issuance, and the signed-in user's profile |
 | **Movie Service** | `/api/movies` | Create/update/delete movies, multi-criteria search (title, genre, year) |
 | **Rating Service** | `/api/ratings` | Submit/update/delete ratings, fetch user rating history and movie averages |
 | **Recommendation Service** | `/api/recommendations` | Personalized movie suggestions filtered by genre and release year |
@@ -177,31 +177,31 @@ LIMIT 10;
 
 ## Security Features
 
-* **Authentication:** The user service owns registration and login and issues OAuth2 Bearer JWT access tokens. The API gateway validates the signature and issuer, then checks the user service on every protected request to ensure the account still exists and is enabled.
-* **Trusted identity propagation:** After validation, the gateway removes the incoming `Authorization` and any client-provided `X-User-*` headers, then forwards `X-User-Id`, `X-User-Username`, `X-User-Email`, and `X-User-Roles`. Downstream services do not parse or validate JWTs.
+* **Authentication:** The user service owns registration and login and issues bearer JWTs. The gateway validates the token and checks that the account still exists and is enabled on protected requests.
+* **Trusted identity propagation:** The gateway strips client-provided `X-User-Id` and `X-User-Role` headers, sets them from the validated token on protected requests, and forwards the bearer token to the service.
 * **2FA (Two-Factor Authentication):** Time-based One-Time Password (TOTP) support compatible with Google Authenticator / Authy.
 * **Password Policy:** Enforces minimum length, uppercase, lowercase, numeric, and special characters hashed with BCrypt.
 * **HTTPS:** TLS encryption configured via reverse proxy.
 
 ### Authentication API
 
-Authentication is exposed through the gateway. `JWT_SECRET` and `INTERNAL_API_KEY` must be set to strong, distinct shared secrets for the user service and gateway (the JWT secret must be at least 32 bytes).
+Authentication is exposed through the gateway. See the [frontend setup](frontend/README.md#login-and-registration) to run the login and registration screens locally. `JWT_SECRET` and `INTERNAL_API_KEY` must be set to strong, distinct shared secrets for the user service and gateway (the JWT secret must be at least 32 bytes).
 
 ```http
-POST /api/auth/register
+POST /users/auth/register
 Content-Type: application/json
 
-{"email":"ada@example.com","username":"ada","password":"a-long-password"}
+{"email":"ada@example.com","username":"ada","password":"Example-Password9"}
 ```
 
 ```http
-POST /api/auth/login
+POST /users/auth/login
 Content-Type: application/json
 
-{"email":"ada@example.com","password":"a-long-password"}
+{"email":"ada@example.com","password":"Example-Password9"}
 ```
 
-Both return `access_token`, `token_type` (`Bearer`), and `expires_in`. Use it with `Authorization: Bearer <access_token>` for all protected gateway endpoints. The user service's `/internal/users/{id}` lookup is protected by `X-Internal-Api-Key` and is intended only for the gateway; do not expose user or downstream service ports publicly.
+Registration returns HTTP `201` and the profile (`id`, `username`, `email`, `role`). Login returns `token`, `tokenType` (`Bearer`), and `expiresIn` (seconds). Send `Authorization: Bearer <token>` to `GET /users/me` and other protected gateway endpoints. Invalid submissions return `400`, incorrect credentials return `401`, and a duplicate email or username returns `409`. The user service's `/internal/users/{id}` lookup is protected by `X-Internal-Api-Key` and is intended only for the gateway.
 
 ---
 

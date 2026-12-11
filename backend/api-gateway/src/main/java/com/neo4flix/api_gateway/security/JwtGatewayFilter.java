@@ -54,7 +54,7 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
         });
 
         String path = req.getPath().value();
-        if (req.getMethod() == HttpMethod.OPTIONS || PUBLIC_PATHS.contains(path)) {
+        if (req.getMethod() == HttpMethod.OPTIONS || PUBLIC_PATHS.contains(path) || isPublicRead(req.getMethod(), path)) {
             return chain.filter(exchange.mutate().request(builder.build()).build());
         }
 
@@ -77,6 +77,10 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
         } catch (JwtException | IllegalArgumentException e) {
             return unauthorized(exchange);
         }
+    }
+
+    private static boolean isPublicRead(HttpMethod method, String path) {
+        return method == HttpMethod.GET && (path.equals("/movies") || path.startsWith("/movies/"));
     }
 
     private Mono<Boolean> userExists(String userId) {

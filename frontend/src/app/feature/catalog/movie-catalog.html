@@ -1,0 +1,42 @@
+@let films = movies();
+@let loading = isLoading();
+@let error = errorText();
+<section class="frame page-section" aria-labelledby="browse-title">
+  <div class="section-line">
+    <div><span class="eyebrow">The catalog</span><h2 class="section-title" id="browse-title">Browse Movies</h2>
+      <p class="muted" role="status">
+        @if (loading && !films.length) { Loading movies… }
+        @else if (films.length || error === null) { Showing {{ films.length }} of {{ total() }} films. }
+      </p>
+    </div>
+  </div>
+  <div class="section-line"><nav class="chips" aria-label="Browse by genre"><span class="pill selected">All</span>
+    @for (genre of genres(); track genre) { <a class="pill" routerLink="/search" [queryParams]="{genre}">{{ genre }}</a> }</nav>
+    <a class="action" routerLink="/search"><svg class="icon" aria-hidden="true"><use href="icons.svg#filters" /></svg>Advanced search</a>
+  </div>
+  @if (films.length) {
+    <div class="poster-grid movies">@for (movie of films; track movie.id) { <app-movie-card [movie]="movie" /> }</div>
+  } @else if (loading) {
+    <div class="poster-grid movies loading" aria-label="Loading movies" aria-busy="true">
+      @for (card of [1, 2, 3, 4]; track card) {
+        <div class="skeleton" aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-caption"><i></i><i></i></div></div>
+      }
+    </div>
+  } @else if (error === null) {
+    <p class="muted">No movies are available in the catalog yet.</p>
+  }
+  @if (error !== null) {
+    <app-error-state [title]="films.length ? 'Unable to load more movies' : 'Unable to load movies'"
+      [message]="error" (retry)="loadMore()" />
+  } @else if (films.length) {
+    <div class="catalog-pagination">
+      @if (hasMore()) {
+        <button #loadMoreTrigger class="action" type="button" [disabled]="loading" (click)="loadMore()">
+          {{ loading ? 'Loading more movies…' : 'Load more movies' }}
+        </button>
+      } @else {
+        <p class="muted">All movies loaded.</p>
+      }
+    </div>
+  }
+</section>

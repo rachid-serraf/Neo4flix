@@ -1,11 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { PRIMARY_OUTLET, Router, RouterOutlet } from '@angular/router';
-import { SiteHeader } from './layout/site-header';
-import { SiteFooter } from './layout/site-footer';
+import { SiteHeader } from './feature/layout/site-header';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SiteHeader, SiteFooter],
+  imports: [RouterOutlet, SiteHeader],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

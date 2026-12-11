@@ -1,7 +1,0 @@
-.history { padding: 0; list-style: none; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-low); }
-li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'poster title score' 'poster edit score'; align-items: center; gap: 2px 12px; padding: 14px; }
-li + li { border-top: 1px solid var(--hairline); } img { grid-area: poster; object-fit: cover; border-radius: 5px; }
-.identity { grid-area: title; display: grid; } .identity a { font: 600 16px/1.2 var(--heading); }
-.score { grid-area: score; display: grid; gap: 3px; } small { color: var(--on-surface-variant); font-size: 12px; }
-.edit { grid-area: edit; color: var(--accent); font-size: 13px; font-weight: 600; } a:hover { text-decoration: underline; }
-@media (min-width: 44rem) { li { grid-template-columns: auto minmax(0, 1fr) 130px auto; grid-template-areas: 'poster title score edit'; padding: 16px 22px; gap: 20px; } }

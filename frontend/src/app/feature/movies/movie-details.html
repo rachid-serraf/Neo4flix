@@ -1,0 +1,78 @@
+@let film = movie();
+@let releaseDate = film.releaseDate;
+@let releaseYear = film.releaseYear ?? releaseDate?.slice(0, 4);
+<app-film-layout class="dossier" [movie]="film" [backdrop]="film.backdropUrl">
+  <header class="title-block">
+    <span class="eyebrow">Film dossier @if (releaseYear) { · {{ releaseYear }} }</span>
+    <h1 class="page-title">{{ film.title }}</h1>
+    @if (film.genres.length) {
+      <nav class="action-row" aria-label="Movie genres">
+        @for (genre of film.genres; track genre) {
+          <a class="pill" routerLink="/search" [queryParams]="{genre}">{{ genre }}</a>
+        }
+      </nav>
+    }
+  </header>
+
+  <dl class="facts">
+    @if (releaseDate || releaseYear) {
+      <div>
+        <dt>Released</dt>
+        <dd>
+          @if (releaseDate) {
+            <time [attr.datetime]="releaseDate">{{ releaseDate | date:'longDate' }}</time>
+          } @else {
+            <time [attr.datetime]="releaseYear">{{ releaseYear }}</time>
+          }
+        </dd>
+      </div>
+    }
+    @if (runtime(); as duration) {
+      <div><dt>Runtime</dt><dd>{{ duration }}</dd></div>
+    }
+    <div>
+      <dt>Neo4flix rating</dt>
+      <dd>
+        @if (film.averageRating !== null) {
+          <span class="rating"><svg class="icon" aria-hidden="true"><use href="icons.svg#star" /></svg>{{ film.averageRating | number:'1.0-2' }} / 5</span>
+        } @else {
+          <span>Not rated yet</span>
+        }
+        <small>{{ film.ratingCount | number }} {{ film.ratingCount === 1 ? 'rating' : 'ratings' }}</small>
+      </dd>
+    </div>
+    @if (film.tmdbVoteAverage !== null || film.tmdbVoteCount !== null) {
+      <div>
+        <dt>TMDB rating</dt>
+        <dd>
+          @if (film.tmdbVoteAverage !== null) {
+            <span>{{ film.tmdbVoteAverage | number:'1.0-3' }} / 10</span>
+          }
+          @if (film.tmdbVoteCount !== null) {
+            <small>{{ film.tmdbVoteCount | number }} {{ film.tmdbVoteCount === 1 ? 'vote' : 'votes' }}</small>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+
+  <section class="overview" aria-labelledby="movie-overview">
+    <h2 id="movie-overview">Overview</h2>
+    <p class="synopsis">{{ film.description || 'No synopsis is available for this movie.' }}</p>
+  </section>
+
+  <!-- TODO: Add watchlist, personal rating, and friend sharing actions when those endpoints are available. -->
+  <div class="references">
+    <span class="number muted">Catalog ID: {{ film.id }}</span>
+    @if (imdbTitleId() || film.tmdbId) {
+      <nav class="action-row" aria-label="External movie references">
+        @if (imdbTitleId(); as imdb) {
+          <a class="pill" href="https://www.imdb.com/title/{{ imdb }}/" target="_blank" rel="noopener noreferrer">IMDb <span class="number">{{ imdb }}</span></a>
+        }
+        @if (film.tmdbId; as tmdbId) {
+          <a class="pill" href="https://www.themoviedb.org/movie/{{ tmdbId }}" target="_blank" rel="noopener noreferrer">TMDB <span class="number">{{ tmdbId }}</span></a>
+        }
+      </nav>
+    }
+  </div>
+</app-film-layout>

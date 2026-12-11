@@ -1,0 +1,48 @@
+@let user = auth.user();
+<header>
+  <div class="frame bar">
+    <ng-template #navigation>
+      @for (link of links; track link.url) {
+        <a [routerLink]="link.url" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">{{ link.label }}</a>
+      }
+    </ng-template>
+
+    <details #drawer class="mobile-menu">
+      <summary aria-label="Navigation menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu" /></svg></summary>
+      <nav class="panel drawer" aria-label="Primary navigation" (click)="drawer.open = false">
+        <ng-container [ngTemplateOutlet]="navigation" />
+      </nav>
+    </details>
+    <a class="brand" routerLink="/" aria-label="Neo4flix home">
+      <svg class="brand-mark" aria-hidden="true"><use href="icons.svg#hub" /></svg>Neo4flix
+    </a>
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <ng-container [ngTemplateOutlet]="navigation" />
+    </nav>
+
+    <app-search-bar class="search" />
+    <details #account class="account">
+      <summary aria-label="Account menu">
+        @if (user) {
+          <span aria-hidden="true">{{ user.username.slice(0, 1).toUpperCase() }}</span>
+        } @else {
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#user" /></svg>
+        }
+      </summary>
+      <nav class="panel account-panel" aria-label="Account" (click)="account.open = false">
+        @if (user) {
+          <strong>{{ user.username }}</strong><button type="button" (click)="auth.logout()">Log out</button>
+        } @else if (auth.token()) {
+          @if (auth.sessionNotice(); as message) {
+            <p role="status">{{ message }}</p><button type="button" (click)="auth.restore()">Retry loading account</button>
+            <button type="button" (click)="auth.logout()">Log out</button>
+          } @else { <p role="status">Loading account…</p> }
+        } @else {
+          <strong>Your account</strong>
+          @if (auth.sessionNotice(); as message) { <p role="status">{{ message }}</p> }
+          <a routerLink="/login">Log in</a><a routerLink="/register">Create an account</a>
+        }
+      </nav>
+    </details>
+  </div>
+</header>
