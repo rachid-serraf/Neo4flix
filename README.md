@@ -121,6 +121,15 @@ NEO4J_URI=bolt://localhost:7687
 docker compose up --build -d
 ```
 
+### Local Development (hot reload)
+`dev.sh` starts Neo4j, all Spring services, and the Angular dev server in the background, then opens a small console for tailing logs:
+```bash
+./dev.sh
+```
+Follow a single service (`movie-service`, `user-service`, `rating-service`, `recommendation-service`, `api-gateway`, `frontend`) or `all`; use `status`, `restart <service>`, `stop <service>`, and `q` to quit. Logs are written to `.dev/logs/`. Ctrl+C, Ctrl+D, or closing the terminal stops every process the script started.
+
+Useful flags: `--no-neo4j`, `--no-frontend`, and `--only movie-service,user-service`.
+
 ### 4. Access the Services
 * **Frontend Application:** `https://localhost`
 * **Neo4j Browser:** `http://localhost:7474`

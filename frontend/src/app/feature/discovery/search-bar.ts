@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
   styles: `
     :host { display: block; min-width: 0; }
     form { position: relative; }
-    input { width: 100%; height: 36px; padding: 6px 38px 6px 14px; border: 1px solid var(--hairline); border-radius: var(--r-full); background: var(--surface-high); font-size: 13px; }
+    input { width: 100%; height: 36px; padding: 6px 38px 6px 14px; border-radius: var(--r-full); background: var(--surface-high); font-size: 13px; }
     input::placeholder { color: var(--on-surface-variant); }
     button { position: absolute; inset: 0 0 0 auto; width: 36px; border-radius: 50%; cursor: pointer; color: var(--accent); }`,
 })

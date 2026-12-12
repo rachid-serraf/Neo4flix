@@ -105,7 +105,7 @@ summary::-webkit-details-marker { display: none; }
   width: 1em;
   height: 1em;
   flex: none;
-  vertical-align: middle;
+  // vertical-align: middle;
 }
 
 .rating { display: inline-flex; align-items: center; gap: var(--g-xs); }

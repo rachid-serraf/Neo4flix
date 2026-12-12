@@ -11,7 +11,7 @@
   min-height: 42px; padding: 9px 18px; border: 1px solid var(--hairline); border-radius: var(--r-full);
   background: var(--surface-high); color: var(--on-surface); font-size: 14px; font-weight: 600;
 }
-.action.primary { border-color: var(--accent); background: var(--poster-accent); color: var(--on-accent); }
+.action.primary { background: var(--poster-accent); color: var(--on-accent); }
 button.action:enabled, a.action { cursor: pointer; }
 .action:enabled:hover, a.action:hover { border-color: var(--accent); }
 button.action:disabled { cursor: default; opacity: .72; }
