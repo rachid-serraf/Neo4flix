@@ -2,7 +2,7 @@
 
 .eyebrow {
   display: inline-flex; align-items: center; gap: 9px;
-  color: var(--accent); font: 600 11px/16px 'Instrument Sans', sans-serif;
+  color: var(--support-highlight); font: 600 11px/16px 'Instrument Sans', sans-serif;
   text-transform: uppercase; letter-spacing: .16em;
 }
 .eyebrow::before { content: ''; width: 20px; height: 2px; background: currentColor; }
@@ -11,7 +11,7 @@
   min-height: 42px; padding: 9px 18px; border: 1px solid var(--hairline); border-radius: var(--r-full);
   background: var(--surface-high); color: var(--on-surface); font-size: 14px; font-weight: 600;
 }
-.action.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.action.primary { border-color: var(--accent); background: var(--poster-accent); color: var(--on-accent); }
 button.action:enabled, a.action { cursor: pointer; }
 .action:enabled:hover, a.action:hover { border-color: var(--accent); }
 button.action:disabled { cursor: default; opacity: .72; }

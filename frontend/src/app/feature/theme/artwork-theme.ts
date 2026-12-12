@@ -2,8 +2,8 @@ import {
   afterRenderEffect, booleanAttribute, computed, Directive, ElementRef, inject, input, signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { posterColor } from './poster-color';
-import { rememberPosterColor } from './remembered-theme';
+import { PosterPalette, posterPalette } from './poster-color';
+import { rememberPosterPalette } from './remembered-theme';
 
 @Directive({
   selector: 'img[appArtworkTheme]',
@@ -23,7 +23,7 @@ export class ArtworkTheme {
   private readonly router = inject(Router);
   private readonly corsRejected = signal<string | null>(null);
   private readonly failedSource = signal<string | null>(null);
-  private palette?: { url: string; color: string };
+  private cached?: { url: string; palette: PosterPalette };
 
   protected readonly useCors = computed(() => {
     const source = this.artworkSource();
@@ -63,8 +63,8 @@ export class ArtworkTheme {
   private sample(): void {
     const url = this.image.currentSrc || this.image.src;
     if (!this.appArtworkTheme() || !this.image.isConnected || !url) return;
-    if (this.palette?.url === url) {
-      rememberPosterColor(this.image.ownerDocument, this.palette.color);
+    if (this.cached?.url === url) {
+      rememberPosterPalette(this.image.ownerDocument, this.cached.palette);
       return;
     }
     const canvas = this.image.ownerDocument.createElement('canvas');
@@ -73,8 +73,8 @@ export class ArtworkTheme {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.drawImage(this.image, 0, 0, 40, 40);
-      this.palette = { url, color: posterColor(ctx.getImageData(0, 0, 40, 40).data) };
-      rememberPosterColor(this.image.ownerDocument, this.palette.color);
+      this.cached = { url, palette: posterPalette(ctx.getImageData(0, 0, 40, 40).data) };
+      rememberPosterPalette(this.image.ownerDocument, this.cached.palette);
     } catch {
       // Artwork that cannot be sampled leaves the last theme in place.
     }

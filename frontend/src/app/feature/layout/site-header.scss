@@ -29,7 +29,7 @@
   font: 600 16px/22px var(--heading);
   letter-spacing: -.4px;
 }
-.brand-mark { width: 28px; height: 28px; padding: 4px; border-radius: var(--r); background: var(--accent); color: var(--on-accent); }
+.brand-mark { width: 28px; height: 28px; padding: 4px; border-radius: var(--r); background: var(--poster-accent); color: var(--on-accent); }
 .primary-nav { display: none; }
 .mobile-menu { grid-area: menu; }
 summary { display: grid; place-items: center; border-radius: var(--r-full); }
@@ -45,7 +45,7 @@ summary { display: grid; place-items: center; border-radius: var(--r-full); }
 }
 .drawer { inset: 100% var(--g-lg) auto; display: grid; gap: var(--g-xs); }
 .drawer > * { padding: var(--g-sm) var(--g-md); }
-.drawer .current { color: var(--on-accent); background: var(--accent); border-radius: var(--r-full); }
+.drawer .current { color: var(--on-accent); background: var(--poster-accent); border-radius: var(--r-full); }
 .search { grid-area: search; }
 .account { position: relative; grid-area: account; }
 .account summary { width: 32px; height: 32px; background: var(--surface-high); color: var(--accent); font-weight: 600; }

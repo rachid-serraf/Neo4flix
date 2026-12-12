@@ -6,12 +6,12 @@ import { provideRouter, RouteReuseStrategy, Router, withComponentInputBinding, w
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
 import { BrowseHistory } from './core/browse-history';
-import { restorePosterColor } from './feature/theme/remembered-theme';
+import { restorePosterPalette } from './feature/theme/remembered-theme';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideAppInitializer(() => restorePosterColor(inject(DOCUMENT))),
+    provideAppInitializer(() => restorePosterPalette(inject(DOCUMENT))),
     { provide: RouteReuseStrategy, useExisting: BrowseHistory },
     provideAppInitializer(() => inject(BrowseHistory).connect(inject(Router))),
     provideHttpClient(withInterceptors([authInterceptor])),

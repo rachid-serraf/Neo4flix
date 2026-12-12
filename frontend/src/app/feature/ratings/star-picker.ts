@@ -16,7 +16,7 @@ import { Component, input, model } from '@angular/core';
     .stars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 24rem; }
     label { display: flex; align-items: center; justify-content: center; gap: 2px; position: relative; min-height: 44px;
       border: 1px solid var(--outline-variant); border-radius: var(--r); font-size: .875rem; }
-    label:hover { border-color: var(--accent); } .selected { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+    label:hover { border-color: var(--accent); } .selected { border-color: var(--accent); background: var(--poster-accent); color: var(--on-accent); font-weight: 700; }
     label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
     input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }`,
 })

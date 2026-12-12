@@ -28,32 +28,42 @@
   initial-value: #10B981;
 }
 
+@property --poster-support {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4f9d96;
+}
+
 :root {
   color-scheme: dark;
+  --poster: #10b981;
+  --poster-support: #4f9d96;
+  --poster-accent: #10b981;
+  --accent-white: 22%;
+  --accent: color-mix(in srgb-linear, var(--poster-accent), white var(--accent-white));
+  --on-accent: #000;
+  --support-highlight: color-mix(in srgb-linear, var(--poster-support) 50%, white);
   --surface-lowest: color-mix(in srgb, var(--poster) 5%, #08090c);
-  --accent: color-mix(in srgb, var(--poster) 61%, white);
-  --on-accent: color-mix(in srgb, var(--poster) 15%, #08080b);
   --star: #F59E0B;
   --heading: 'Red Hat Text', sans-serif;
   --mono: 'Source Code Pro', monospace;
   --surface: color-mix(in srgb, var(--poster) 4%, #0c0e10);
-  --surface-low: color-mix(in srgb, var(--poster) 11%, #15161a);
-  --surface-high: color-mix(in srgb, var(--poster) 15%, #222327);
-  --surface-highest: color-mix(in srgb, var(--poster) 19%, #303137);
-  --on-surface: color-mix(in srgb, var(--poster) 4%, #f3f2f0);
-  --on-surface-variant: color-mix(in srgb, var(--poster) 11%, #c6c7ca);
-  --outline-variant: color-mix(in srgb, var(--poster) 25%, #41434a);
+  --surface-low: color-mix(in srgb, var(--poster) 7%, #15161a);
+  --surface-high: color-mix(in srgb, var(--poster) 10%, #222327);
+  --surface-highest: color-mix(in srgb, var(--poster) 12%, #303137);
+  --on-surface: #f3f2f0;
+  --on-surface-variant: #c6c7ca;
+  --outline-variant: color-mix(in srgb, var(--poster-support) 30%, #575a63);
   --hairline: color-mix(in srgb, var(--outline-variant) 64%, transparent);
-  --glow: color-mix(in srgb, var(--poster) 23%, transparent);
+  --glow: color-mix(in srgb, var(--poster-support) 21%, transparent);
   --error: #FFB4AB;
   --error-container: #93000A;
 
   --r-sm: 4px; --r: 8px; --r-md: 12px; --r-full: 9999px;
   --g-xs: 4px; --g-sm: 8px; --g-md: 12px; --g-lg: 16px; --g-xl: 24px;
   --section: 40px; --page-margin: 48px;
-  --poster: #10B981;               /* overwritten per movie */
   --theme-fade: 0s;
-  transition: --poster var(--theme-fade);
+  transition: --poster var(--theme-fade), --poster-support var(--theme-fade);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -114,7 +124,10 @@ summary::-webkit-details-marker { display: none; }
   letter-spacing: .2px;
   white-space: nowrap;
 }
-.pill.selected { background: var(--accent); color: var(--on-accent); }
+.pill.selected {
+  background: color-mix(in srgb, var(--poster-support) 18%, var(--surface-low)); color: var(--on-surface);
+  box-shadow: inset 0 0 0 1px var(--support-highlight);
+}
 .sr-only {
   position: absolute;
   width: 1px;
