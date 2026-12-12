@@ -6,7 +6,7 @@ import { Component, input } from '@angular/core';
     <span class="eyebrow">{{ eyebrow() }}</span><h1 class="page-title">{{ heading() }}</h1><p class="muted">{{ description() }}</p>
   </div></header>`,
   styles: `:host { display: block; }
-    header { background: radial-gradient(ellipse at 18% 0%, var(--glow), transparent 65%), var(--surface-lowest); }
+    header { padding-block-start: var(--site-header-height); background: radial-gradient(ellipse at 18% 0%, var(--glow), transparent 65%), var(--surface-lowest); }
     .banner { display: grid; align-content: end; justify-items: start; gap: 9px; min-height: 190px; padding-block: clamp(24px, 4vw, 54px); }
     p { max-width: 58ch; }`,
 })

@@ -1,2 +1,6 @@
-:host { display: flex; flex-direction: column; min-height: 100dvh; }
+@use '../styles/breakpoints' as bp;
+
+:host { --site-header-height: 6.5rem; display: flex; flex-direction: column; min-height: 100dvh; }
+@media (min-width: bp.$tablet) { :host { --site-header-height: 4rem; } }
+@media (min-width: bp.$desktop) { :host { --site-header-height: 5rem; } }
 app-site-footer { margin-top: auto; }

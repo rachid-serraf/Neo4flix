@@ -5,12 +5,14 @@
   top: 0;
   z-index: 5;
   display: block;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(14px);
+  /* Let the page artwork extend under the navigation; page layouts reserve this space for their text. */
+  margin-block-end: calc(-1 * var(--site-header-height));
+  background: linear-gradient(to bottom, var(--surface-lowest), color-mix(in srgb, var(--surface) 65%, transparent) 55%, transparent);
 }
 .bar {
   position: relative;
   display: grid;
+  min-height: var(--site-header-height);
   grid-template-columns: auto 1fr auto;
   grid-template-areas: 'menu brand account' 'search search search';
   align-items: center;
@@ -54,16 +56,10 @@ summary { display: grid; place-items: center; border-radius: var(--r-full); }
 .account-panel a:hover, .account-panel button:hover { color: var(--accent); }
 
 @media (min-width: bp.$tablet) {
-  :host {
-    position: absolute;
-    inset: 0 0 auto;
-    background: linear-gradient(to bottom, var(--surface-lowest), color-mix(in srgb, var(--surface) 65%, transparent) 55%, transparent);
-    backdrop-filter: none;
-  }
+  :host { position: relative; }
   .bar {
     grid-template-areas: 'brand nav search account';
     grid-template-columns: auto 1fr minmax(120px, 160px) auto;
-    min-height: 64px;
     gap: var(--g-lg);
     padding-block: 0;
   }
@@ -71,14 +67,12 @@ summary { display: grid; place-items: center; border-radius: var(--r-full); }
   .primary-nav { grid-area: nav; display: flex; align-items: center; gap: var(--g-md); font-size: 12px; font-weight: 500; }
   .primary-nav a { color: var(--on-surface-variant); }
   .primary-nav a:hover, .primary-nav .current { color: var(--accent); }
-  :host(.solid) { position: relative; background: var(--surface); }
 }
 
 @media (min-width: bp.$desktop) {
-  .bar { min-height: 80px; grid-template-columns: auto 1fr 256px auto; }
+  .bar { grid-template-columns: auto 1fr 256px auto; }
   .brand { margin-right: var(--g-xl); font-size: 20px; }
   .brand-mark { width: 32px; height: 32px; }
   .primary-nav { gap: var(--g-xl); font-size: 14px; font-weight: 600; }
   .account summary { width: 36px; height: 36px; }
-  :host(.solid) .bar { min-height: 64px; }
 }

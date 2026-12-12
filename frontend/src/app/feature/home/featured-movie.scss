@@ -1,6 +1,6 @@
 @use '../../../styles/breakpoints' as bp;
 .hero { background: var(--surface-lowest); }
-.hero-frame { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: end; min-height: 370px; padding-block: 32px 18px; }
+.hero-frame { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: end; min-height: 370px; padding-block: calc(var(--site-header-height) + var(--g-lg)) 18px; }
 .backdrop, .hero-frame::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .backdrop {
   z-index: -2; object-fit: cover; object-position: 68% center; pointer-events: none;

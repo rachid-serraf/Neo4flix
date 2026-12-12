@@ -1,4 +1,4 @@
-:host { display: block; position: relative; isolation: isolate; background: radial-gradient(ellipse at 15% 18%, var(--glow), transparent 53%); }
+:host { display: block; position: relative; isolation: isolate; padding-block-start: var(--site-header-height); background: radial-gradient(ellipse at 15% 18%, var(--glow), transparent 53%); }
 .backdrop {
   position: absolute;
   inset: 0 0 auto;

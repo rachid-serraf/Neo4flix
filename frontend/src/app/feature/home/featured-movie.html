@@ -18,7 +18,7 @@
             </span>
           }
         </div>
-        <div class="action-row"><a class="action primary" [routerLink]="['/movies', film.id]">
+        <div class="action-row"><a #detailsLink class="action primary" [routerLink]="['/movies', film.id]" [info]="detailsLink">
           <svg class="icon" aria-hidden="true"><use href="icons.svg#ticket" /></svg>Movie details</a></div>
       </div>
     } @else {

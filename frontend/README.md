@@ -14,6 +14,8 @@ Start the backend and its API gateway, then run `npm ci` and `npm start` from th
 
 For movie and library screens, run `./gradlew :movie-service:bootRun` and `./gradlew :rating-service:bootRun` from `backend/` in addition to the user service and gateway below. See the [ratings and watchlist API](../backend/rating-service/README.md) for the HTTP contract. Friend sharing and recommendations still show an unavailable state.
 
+Opening a movie from the home catalog or filtered search keeps that list in the current tab. Browser Back and the movie’s **Back to catalog** or **Back to search results** link restore the loaded cards and scroll position. Changing filters or refreshing the tab fetches fresh results.
+
 ### Login and registration
 
 Run Neo4j (`docker compose up -d neo4j` from the repository root), then run `./gradlew :user-service:bootRun` and `./gradlew :api-gateway:bootRun` in separate terminals from `backend/`. The services need the same `JWT_SECRET` and `INTERNAL_API_KEY`; configure `JWT_EXPIRATION_MINUTES` and the Neo4j connection for the user service. The gateway allows the Angular development origin `http://localhost:4200` by default.

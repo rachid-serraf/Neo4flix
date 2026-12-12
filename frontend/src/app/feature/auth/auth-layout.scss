@@ -1,4 +1,4 @@
-:host { display: block; background: radial-gradient(ellipse at 15% 18%, var(--glow), transparent 53%); }
+:host { display: block; padding-block-start: var(--site-header-height); background: radial-gradient(ellipse at 15% 18%, var(--glow), transparent 53%); }
 .workspace { max-width: 1180px; padding-block: clamp(20px, 4vw, 52px) clamp(36px, 6vw, 88px); }
 .back { display: inline-flex; align-items: center; gap: 5px; color: var(--on-surface-variant); font-size: 13px; }
 .back:hover { color: var(--accent); }

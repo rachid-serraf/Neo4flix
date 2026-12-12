@@ -1,6 +1,7 @@
 import {
   afterRenderEffect, booleanAttribute, computed, Directive, ElementRef, inject, input, signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { posterColor } from './poster-color';
 import { rememberPosterColor } from './remembered-theme';
 
@@ -19,6 +20,7 @@ export class ArtworkTheme {
   readonly appArtworkTheme = input(true, { transform: booleanAttribute });
   readonly artworkSource = input.required<string | null>();
   private readonly image = inject<ElementRef<HTMLImageElement>>(ElementRef).nativeElement;
+  private readonly router = inject(Router);
   private readonly corsRejected = signal<string | null>(null);
   private readonly failedSource = signal<string | null>(null);
   private palette?: { url: string; color: string };
@@ -40,7 +42,10 @@ export class ArtworkTheme {
 
   constructor() {
     afterRenderEffect(() => {
-      if (this.appArtworkTheme() && this.imageSrc() && this.image.complete && this.image.naturalWidth) this.sample();
+      if (!this.appArtworkTheme() || !this.imageSrc()) return;
+      // Reattaching the cached catalog doesn't fire a new image load event.
+      this.router.lastSuccessfulNavigation();
+      if (this.image.complete && this.image.naturalWidth) this.sample();
     });
   }
 
@@ -57,7 +62,7 @@ export class ArtworkTheme {
 
   private sample(): void {
     const url = this.image.currentSrc || this.image.src;
-    if (!this.appArtworkTheme() || !url) return;
+    if (!this.appArtworkTheme() || !this.image.isConnected || !url) return;
     if (this.palette?.url === url) {
       rememberPosterColor(this.image.ownerDocument, this.palette.color);
       return;
