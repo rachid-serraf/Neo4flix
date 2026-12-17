@@ -3,7 +3,7 @@ LOAD CSV WITH HEADERS FROM 'file:///movies.csv' AS row
 CALL {
   WITH row
   WITH row, trim(row.title) AS t
-  MERGE (m:Movie {id: toInteger(row.movieId)})
+  MERGE (m:Movie {id: toString(row.movieId)})
   SET m.title = CASE WHEN t =~ '.*\\(\\d{4}\\)$' THEN trim(left(t, size(t) - 7)) ELSE t END,
       m.releaseYear = CASE WHEN t =~ '.*\\(\\d{4}\\)$' THEN toInteger(left(right(t, 5), 4)) END
   WITH m, row
@@ -21,7 +21,7 @@ CALL {
                   u.email = 'ml_user_' + row.userId + '@neo4flix.local',
                   u.role = 'USER'
   WITH u, row
-  MATCH (m:Movie {id: toInteger(row.movieId)})
+  MATCH (m:Movie {id: toString(row.movieId)})
   MERGE (u)-[r:RATED]->(m)
   SET r.value = toFloat(row.rating),
       r.timestamp = datetime({epochSeconds: toInteger(row.timestamp)})

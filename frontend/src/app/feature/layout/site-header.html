@@ -32,6 +32,7 @@
       <nav class="panel account-panel" aria-label="Account" (click)="account.open = false">
         @if (user) {
           <strong>{{ user.username }}</strong><button type="button" (click)="auth.logout()">Log out</button>
+          @if (auth.isAdmin()) { <a routerLink="/admin/movies/new">Add movie</a> }
         } @else if (auth.token()) {
           @if (auth.sessionNotice(); as message) {
             <p role="status">{{ message }}</p><button type="button" (click)="auth.restore()">Retry loading account</button>

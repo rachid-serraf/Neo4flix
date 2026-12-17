@@ -17,7 +17,7 @@ button.action:enabled, a.action { cursor: pointer; }
 button.action:disabled { cursor: default; opacity: .72; }
 .text-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .muted { color: var(--on-surface-variant); }
-.page-title { font-size: clamp(32px, 4.3vw, 60px); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
+.page-title { font-size: clamp(32px, 4.3vw, 60px); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; margin-top: 80px;}
 .section-title { font-size: clamp(21px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -.035em; }
 .page-section { padding-block: clamp(24px, 4vw, 48px); display: grid; gap: 24px; }
 .section-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -36,5 +36,5 @@ button.action:disabled { cursor: default; opacity: .72; }
 .library-list { display: grid; gap: var(--g-sm); margin: 0; padding: 0; list-style: none; }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 .poster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g-md); }
-@media (min-width: bp.$tablet) { .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g-lg); } }
+@media (min-width: bp.$tablet) { .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g-lg); } .page-title {margin-top: 35px;} }
 @media (min-width: bp.$desktop) { .poster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g-xl); } }

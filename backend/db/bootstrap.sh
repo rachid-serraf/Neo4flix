@@ -101,6 +101,12 @@ main() {
   log "Applying schema..."
   run_file "$DB_DIR/001-schema.cypher"
 
+  if [[ "$(marker movie-ids-string)" != "1" ]]; then
+    log "Normalizing movie ids to strings..."
+    run_file "$DB_DIR/004-normalize-movie-ids.cypher"
+    mark movie-ids-string
+  fi
+
   if [[ "$(marker movielens)" == "1" ]]; then
     log "MovieLens data already imported; skipping."
   else

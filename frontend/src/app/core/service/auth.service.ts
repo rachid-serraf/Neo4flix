@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, switchMap, tap } from 'rxjs';
+import { Observable, catchError, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL, LOGIN_TOKEN } from '../api-config';
 import { errorMessage } from '../http-error';
 
@@ -33,9 +33,11 @@ export class AuthService {
   private readonly accessToken = signal(this.readToken());
   private readonly profile = signal<UserProfile | null>(null);
   private readonly notice = signal<string | null>(null);
+  private profileRequest$: Observable<UserProfile> | null = null;
 
   readonly token = this.accessToken.asReadonly();
   readonly user = this.profile.asReadonly();
+  readonly isAdmin = computed(() => this.profile()?.role === 'ADMIN');
   readonly sessionNotice = this.notice.asReadonly();
 
   login(credentials: Credentials): Observable<UserProfile> {
@@ -56,12 +58,28 @@ export class AuthService {
     const token = this.token();
     if (!token || this.user()) return;
     this.notice.set(null);
-    this.fetchProfile().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.ensureUser().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: user => { if (this.token() === token) this.profile.set(user); },
       error: error => {
         if (this.token() === token) this.notice.set(errorMessage(error, 'Unable to load your account. Try again.'));
       },
     });
+  }
+
+  ensureUser(): Observable<UserProfile> {
+    const known = this.profile();
+    if (known) return of(known);
+    if (!this.token()) return throwError(() => new Error('Not signed in'));
+
+    this.profileRequest$ ??= this.fetchProfile().pipe(
+      tap(user => { if (this.token()) this.profile.set(user); }),
+      catchError(error => {
+        this.profileRequest$ = null;
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+    return this.profileRequest$;
   }
 
   logout(message: string | null = null): void {
@@ -85,6 +103,7 @@ export class AuthService {
 
   private setToken(token: string | null): void {
     this.accessToken.set(token);
+    if (!token) this.profileRequest$ = null;
     try {
       const storage = this.document.defaultView?.localStorage;
       if (token) storage?.setItem(TOKEN_KEY, token);

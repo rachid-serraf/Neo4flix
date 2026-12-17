@@ -4,6 +4,7 @@ import { catchError, of } from 'rxjs';
 import { Movie } from './core/models/movie';
 import { Home } from './feature/home/home';
 import { MovieService } from './core/service/movie.service';
+import { adminGuard } from './core/admin.guard';
 
 const movieResolver: ResolveFn<Movie> = route => {
   const router = inject(Router);
@@ -23,6 +24,14 @@ export const routes: Routes = [
   { path: 'recommendations', title: 'Recommendations · Neo4flix', loadComponent: () => import('./feature/recommendations/recommendations').then(m => m.Recommendations) },
   { path: 'watchlist', title: 'Watchlist · Neo4flix', loadComponent: () => import('./feature/watchlist/watchlist').then(m => m.Watchlist) },
   { path: 'ratings', title: 'My Ratings · Neo4flix', loadComponent: () => import('./feature/ratings/my-ratings').then(m => m.MyRatings) },
+  {
+    path: 'admin/movies/new', title: 'Add movie · Neo4flix', canActivate: [adminGuard],
+    loadComponent: () => import('./feature/admin/admin-movie-form').then(m => m.AdminMovieForm),
+  },
+  {
+    path: 'admin/movies/:id/edit', title: 'Edit movie · Neo4flix', canActivate: [adminGuard],
+    loadComponent: () => import('./feature/admin/admin-movie-form').then(m => m.AdminMovieForm),
+  },
   {
     path: 'movies/:id', resolve: { movie: movieResolver }, children: [
       { path: '', pathMatch: 'full', title: 'Movie details · Neo4flix', loadComponent: () => import('./feature/movies/movie-details').then(m => m.MovieDetails) },

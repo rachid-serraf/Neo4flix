@@ -31,7 +31,7 @@ export class Login {
       .subscribe({
         next: () => {
           const target = this.route.snapshot.queryParamMap.get('returnTo') ?? '';
-          void this.router.navigateByUrl(/^\/(?:ratings|watchlist|movies\/[\w%-]+(?:\/rate)?)$/.test(target) ? target : '/');
+          void this.router.navigateByUrl(/^\/(?:ratings|watchlist|movies\/[\w%-]+(?:\/rate)?|admin\/movies\/(?:new|[\w%-]+\/edit))$/.test(target) ? target : '/');
         },
         error: error => this.errorText.set(errorMessage(error, 'Unable to log in. Try again.')),
       });

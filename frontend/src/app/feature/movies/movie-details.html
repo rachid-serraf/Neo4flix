@@ -86,6 +86,15 @@
     </div>
     @if (list.change.feedback()?.movieId === film.id) { <app-library-feedback [state]="list.change.feedback()" /> }
   }
+  @if (auth.isAdmin()) {
+    <div class="action-row" aria-label="Admin movie actions" role="group">
+      <a class="action" [routerLink]="['/admin/movies', film.id, 'edit']">Edit movie</a>
+      <button type="button" class="action" [disabled]="deleting()" (click)="remove()">
+        {{ deleting() ? 'Deleting…' : 'Delete movie' }}
+      </button>
+    </div>
+    @if (deleteError(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+  }
   <div class="references">
     <span class="number muted">Catalog ID: {{ film.id }}</span>
     @if (imdbTitleId() || film.tmdbId) {

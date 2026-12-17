@@ -12,6 +12,21 @@ export interface MovieSearch {
   readonly size?: number;
 }
 
+export interface MovieWrite {
+  readonly title: string;
+  readonly releaseYear: number;
+  readonly genres: readonly string[];
+  readonly description: string | null;
+  readonly posterUrl: string | null;
+  readonly backdropUrl: string | null;
+  readonly imdbId: string | null;
+  readonly tmdbId: number | null;
+  readonly releaseDate: string | null;
+  readonly runtime: number | null;
+  readonly tmdbVoteAverage: number | null;
+  readonly tmdbVoteCount: number | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MovieService {
   private readonly http = inject(HttpClient);
@@ -35,6 +50,18 @@ export class MovieService {
 
   get(id: string): Observable<Movie> {
     return this.http.get<Movie>(`${this.baseUrl}/movies/${encodeURIComponent(id)}`);
+  }
+
+  create(movie: MovieWrite): Observable<Movie> {
+    return this.http.post<Movie>(`${this.baseUrl}/movies`, movie);
+  }
+
+  update(id: string, movie: MovieWrite): Observable<Movie> {
+    return this.http.put<Movie>(`${this.baseUrl}/movies/${encodeURIComponent(id)}`, movie);
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/movies/${encodeURIComponent(id)}`);
   }
 
   genres(): Observable<string[]> {

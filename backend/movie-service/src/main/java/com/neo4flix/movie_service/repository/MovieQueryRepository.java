@@ -1,5 +1,6 @@
 package com.neo4flix.movie_service.repository;
 
+import com.neo4flix.movie_service.DTOs.MovieRequest;
 import com.neo4flix.movie_service.DTOs.MovieResponse;
 import lombok.RequiredArgsConstructor;
 import org.neo4j.driver.Value;
@@ -66,9 +67,73 @@ public class MovieQueryRepository {
                 .all().stream().toList();
     }
 
-    public long nextId() {
-        return client.query("MATCH (m:Movie) RETURN coalesce(max(m.id), 0) + 1 AS n")
-                .fetchAs(Long.class).one().orElse(1L);
+    public boolean exists(String id) {
+        return client.query("MATCH (m:Movie) WHERE toString(m.id) = $id RETURN count(m) AS c")
+                .bind(id).to("id").fetchAs(Long.class).one().orElse(0L) > 0;
+    }
+
+    public void create(String id, MovieRequest r) {
+        client.query("""
+                CREATE (m:Movie {id: $id})
+                SET m.title = $title, m.releaseYear = $releaseYear,
+                    m.description = $description, m.posterUrl = $posterUrl,
+                    m.backdropUrl = $backdropUrl, m.imdbId = $imdbId,
+                    m.tmdbId = $tmdbId, m.releaseDate = $releaseDate,
+                    m.runtime = $runtime, m.tmdbVoteAverage = $tmdbVoteAverage,
+                    m.tmdbVoteCount = $tmdbVoteCount
+                WITH m
+                UNWIND $genres AS gName
+                MERGE (g:Genre {name: gName})
+                MERGE (m)-[:IN_GENRE]->(g)
+                """).bindAll(writeParams(id, r)).run();
+    }
+
+    public void update(String id, MovieRequest r) {
+        client.query("""
+                MATCH (m:Movie) WHERE toString(m.id) = $id
+                SET m.title = $title, m.releaseYear = $releaseYear,
+                    m.description = $description, m.posterUrl = $posterUrl,
+                    m.backdropUrl = $backdropUrl, m.imdbId = $imdbId,
+                    m.tmdbId = $tmdbId, m.releaseDate = $releaseDate,
+                    m.runtime = $runtime, m.tmdbVoteAverage = $tmdbVoteAverage,
+                    m.tmdbVoteCount = $tmdbVoteCount
+                WITH m
+                OPTIONAL MATCH (m)-[old:IN_GENRE]->(:Genre)
+                WITH m, collect(old) AS oldGenres
+                FOREACH (rel IN oldGenres | DELETE rel)
+                WITH m
+                UNWIND $genres AS gName
+                MERGE (g:Genre {name: gName})
+                MERGE (m)-[:IN_GENRE]->(g)
+                """).bindAll(writeParams(id, r)).run();
+    }
+
+    public void delete(String id) {
+        client.query("MATCH (m:Movie) WHERE toString(m.id) = $id DETACH DELETE m")
+                .bind(id).to("id").run();
+    }
+
+    private static Map<String, Object> writeParams(String id, MovieRequest r) {
+        Map<String, Object> p = new HashMap<>();
+        p.put("id", id);
+        p.put("title", r.title().trim());
+        p.put("releaseYear", r.releaseYear());
+        p.put("genres", r.genres().stream()
+                .map(String::trim).filter(name -> !name.isEmpty()).distinct().toList());
+        p.put("description", trimToNull(r.description()));
+        p.put("posterUrl", trimToNull(r.posterUrl()));
+        p.put("backdropUrl", trimToNull(r.backdropUrl()));
+        p.put("imdbId", trimToNull(r.imdbId()));
+        p.put("tmdbId", r.tmdbId());
+        p.put("releaseDate", trimToNull(r.releaseDate()));
+        p.put("runtime", r.runtime());
+        p.put("tmdbVoteAverage", r.tmdbVoteAverage());
+        p.put("tmdbVoteCount", r.tmdbVoteCount());
+        return p;
+    }
+
+    private static String trimToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private static Map<String, Object> params(String title, String genre, Integer year) {

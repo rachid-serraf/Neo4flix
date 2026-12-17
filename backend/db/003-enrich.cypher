@@ -2,7 +2,7 @@
 LOAD CSV WITH HEADERS FROM 'file:///links.csv' AS row
 CALL {
   WITH row
-  MATCH (m:Movie {id: toInteger(row.movieId)})
+  MATCH (m:Movie {id: toString(row.movieId)})
   SET m.imdbId = CASE WHEN row.imdbId = '' THEN null ELSE row.imdbId END,
       m.tmdbId = CASE WHEN row.tmdbId = '' THEN null ELSE toInteger(row.tmdbId) END
 } IN TRANSACTIONS OF 5000 ROWS;
