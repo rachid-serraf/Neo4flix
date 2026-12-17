@@ -16,6 +16,9 @@ import java.util.Date;
 @Service
 public class JwtService {
 
+    public static final String PURPOSE_TWO_FACTOR = "2fa";
+    private static final long TWO_FACTOR_MINUTES = 5;
+
     private final SecretKey key;
     private final long expirationMinutes;
 
@@ -33,12 +36,33 @@ public class JwtService {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(u.getId())
+                .claim("purpose", "access")
                 .claim("role", u.getRole())
                 .claim("username", u.getUsername())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(expirationMinutes, ChronoUnit.MINUTES)))
                 .signWith(key)
                 .compact();
+    }
+
+    /** Short-lived token proving the password step passed; it cannot access any resource. */
+    public String generateTwoFactorChallenge(User u) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .subject(u.getId())
+                .claim("purpose", PURPOSE_TWO_FACTOR)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(TWO_FACTOR_MINUTES, ChronoUnit.MINUTES)))
+                .signWith(key)
+                .compact();
+    }
+
+    public String parseTwoFactorChallenge(String token) {
+        Claims c = parse(token);
+        if (!PURPOSE_TWO_FACTOR.equals(c.get("purpose", String.class)) || c.getSubject() == null) {
+            throw new IllegalArgumentException("Not a two-factor challenge token");
+        }
+        return c.getSubject();
     }
 
     public Claims parse(String token) {

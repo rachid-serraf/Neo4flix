@@ -10,7 +10,8 @@ Start the backend and its API gateway, then run `npm ci` and `npm start` from th
 | `/movies/:id/rate` | Pre-filled personal score; create, update, or remove a rating in half-star steps from 0.5 to 5 |
 | `/ratings` | Paginated `GET /ratings/me`; edit or remove ratings |
 | `/watchlist` | `GET /watchlist`; open or remove saved movies. Add movies from their details page |
-| `/login`, `/register` | `POST /users/auth/login`, `POST /users/auth/register`, and `GET /users/me` |
+| `/login`, `/register` | `POST /users/auth/login`, `POST /users/auth/2fa/verify`, `POST /users/auth/register`, and `GET /users/me` |
+| `/account/security` | Enroll or disable TOTP two-factor authentication via `/users/me/2fa/*` |
 
 For movie and library screens, run `./gradlew :movie-service:bootRun` and `./gradlew :rating-service:bootRun` from `backend/` in addition to the user service and gateway below. See the [ratings and watchlist API](../backend/rating-service/README.md) for the HTTP contract. Friend sharing and recommendations still show an unavailable state.
 

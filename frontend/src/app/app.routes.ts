@@ -20,6 +20,7 @@ export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full', title: 'Neo4flix — Movie discovery', data: { browseBackLabel: 'Back to catalog' } },
   { path: 'login', title: 'Log in · Neo4flix', loadComponent: () => import('./feature/auth/login').then(m => m.Login) },
   { path: 'register', title: 'Create an account · Neo4flix', loadComponent: () => import('./feature/auth/registration').then(m => m.Registration) },
+  { path: 'account/security', title: 'Account security · Neo4flix', loadComponent: () => import('./feature/account/two-factor-settings').then(m => m.TwoFactorSettings) },
   { path: 'search', title: 'Search movies · Neo4flix', data: { browseBackLabel: 'Back to search results' }, loadComponent: () => import('./feature/discovery/search-page').then(m => m.SearchPage) },
   { path: 'recommendations', title: 'Recommendations · Neo4flix', loadComponent: () => import('./feature/recommendations/recommendations').then(m => m.Recommendations) },
   { path: 'watchlist', title: 'Watchlist · Neo4flix', loadComponent: () => import('./feature/watchlist/watchlist').then(m => m.Watchlist) },

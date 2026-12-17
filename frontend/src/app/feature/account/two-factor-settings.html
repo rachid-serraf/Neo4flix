@@ -1,0 +1,80 @@
+<main>
+  <app-collection-heading eyebrow="Your account / Security" heading="Two-factor authentication"
+    description="Add a second step at login with a time-based code from your authenticator app." />
+  <section class="frame page-section">
+    @if (!auth.token()) {
+      <app-library-sign-in message="Log in to manage two-factor authentication." />
+    } @else if (!auth.user()) {
+      <p class="muted" role="status">Loading your account…</p>
+    } @else {
+      <div class="security-grid">
+        <div class="security-panel">
+          <div class="section-line">
+            <h2 class="section-title">Authenticator app</h2>
+            <span class="pill" [class.selected]="auth.user()?.twoFactorEnabled">{{ auth.user()?.twoFactorEnabled ? 'On' : 'Off' }}</span>
+          </div>
+          @if (auth.user()?.twoFactorEnabled) {
+            <p class="muted">Logging in requires your password plus a 6-digit code from your authenticator app. Recovery codes can be used once each if you lose access to the app.</p>
+            @if (!disabling()) {
+              <div class="action-row">
+                <button type="button" class="action" (click)="disabling.set(true); errorText.set(null); statusText.set(null)">Turn off two-factor</button>
+              </div>
+            } @else {
+              <form class="form-stack" aria-label="Turn off two-factor authentication" [attr.aria-busy]="pending()" (submit)="disable($event)" (input)="errorText.set(null)">
+                <p class="muted">Confirm your password and a current authenticator or recovery code to turn off two-factor authentication.</p>
+                <label class="field">Password<input name="password" type="password" autocomplete="current-password" required /></label>
+                <label class="field">Verification or recovery code<input name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="32" required /></label>
+                @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+                <div class="action-row">
+                  <button type="submit" class="action primary" [disabled]="pending()">{{ pending() ? 'Turning off…' : 'Confirm and turn off' }}</button>
+                  <button type="button" class="action" [disabled]="pending()" (click)="disabling.set(false)">Cancel</button>
+                </div>
+              </form>
+            }
+          } @else if (setup(); as enrollment) {
+            <p class="muted">Scan this QR code with Google Authenticator, Authy, 1Password, or another TOTP app, then enter the 6-digit code it shows.</p>
+            <figure class="enrollment">
+              <img class="qr" [src]="enrollment.qrCode" alt="QR code for adding Neo4flix to an authenticator app" width="240" height="240" />
+              <figcaption>
+                <span class="muted">Can't scan the code? Enter this setup key manually:</span>
+                <code class="secret">{{ enrollment.secret }}</code>
+                <button type="button" class="text-link" (click)="showSecret.set(!showSecret())">{{ showSecret() ? 'Hide setup details' : 'Show setup URI' }}</button>
+                @if (showSecret()) { <code class="uri">{{ enrollment.otpauthUri }}</code> }
+              </figcaption>
+            </figure>
+            <form class="form-stack" aria-label="Confirm two-factor setup" [attr.aria-busy]="pending()" (submit)="enable($event)" (input)="errorText.set(null)">
+              <label class="field">6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required /></label>
+              @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+              <div class="action-row">
+                <button type="submit" class="action primary" [disabled]="pending()">{{ pending() ? 'Enabling…' : 'Turn on two-factor' }}</button>
+                <button type="button" class="action" [disabled]="pending()" (click)="setup.set(null); errorText.set(null)">Cancel</button>
+              </div>
+            </form>
+          } @else {
+            <p class="muted">Protect your account with a second step at login. Your password alone will no longer be enough to sign in.</p>
+            @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+            <div class="action-row">
+              <button type="button" class="action primary" [disabled]="pending()" (click)="startSetup()">{{ pending() ? 'Preparing…' : 'Set up two-factor' }}</button>
+            </div>
+          }
+          @if (statusText(); as message) { <p role="status">{{ message }}</p> }
+        </div>
+
+        @if (recoveryCodes(); as codes) {
+          <div class="security-panel recovery-panel" role="region" aria-labelledby="recovery-title">
+            <h2 class="section-title" id="recovery-title">Save your recovery codes</h2>
+            <p class="muted">Each code works once if you lose access to your authenticator app. Store them offline; they won't be shown again.</p>
+            <ul class="recovery-codes">
+              @for (code of codes; track code) { <li><code>{{ code }}</code></li> }
+            </ul>
+            <div class="action-row">
+              <button type="button" class="action" (click)="copyCodes()">{{ copied() ? 'Copied' : 'Copy codes' }}</button>
+              <button type="button" class="action primary" (click)="dismissRecoveryCodes()">I have saved them</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    <div class="action-row"><a class="action" routerLink="/">Back to catalog</a></div>
+  </section>
+</main>

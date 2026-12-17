@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, catchError, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
+import { Observable, catchError, map, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL, LOGIN_TOKEN } from '../api-config';
 import { errorMessage } from '../http-error';
 
@@ -22,6 +22,26 @@ export interface UserProfile {
   readonly username: string;
   readonly email: string;
   readonly role: string;
+  readonly twoFactorEnabled: boolean;
+}
+
+export interface TwoFactorSetup {
+  readonly secret: string;
+  readonly otpauthUri: string;
+  readonly qrCode: string;
+}
+
+export type LoginResult =
+  | { readonly kind: 'session'; readonly user: UserProfile }
+  | { readonly kind: 'two-factor'; readonly challengeToken: string };
+
+interface TokenResponse {
+  readonly token: string;
+}
+
+interface TwoFactorChallenge {
+  readonly twoFactorRequired: boolean;
+  readonly challengeToken: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -40,13 +60,45 @@ export class AuthService {
   readonly isAdmin = computed(() => this.profile()?.role === 'ADMIN');
   readonly sessionNotice = this.notice.asReadonly();
 
-  login(credentials: Credentials): Observable<UserProfile> {
-    return this.http.post<{ token: string }>(`${this.baseUrl}/users/auth/login`, credentials).pipe(
+  login(credentials: Credentials): Observable<LoginResult> {
+    return this.http.post<TokenResponse | TwoFactorChallenge>(`${this.baseUrl}/users/auth/login`, credentials).pipe(
+      switchMap(response => 'challengeToken' in response
+        ? of({ kind: 'two-factor' as const, challengeToken: response.challengeToken })
+        : this.fetchProfile(response.token).pipe(
+            tap(user => {
+              this.setToken(response.token);
+              this.profile.set(user);
+              this.notice.set(null);
+            }),
+            map(user => ({ kind: 'session' as const, user })),
+          )),
+    );
+  }
+
+  verifyTwoFactor(challengeToken: string, code: string): Observable<UserProfile> {
+    return this.http.post<TokenResponse>(`${this.baseUrl}/users/auth/2fa/verify`, { challengeToken, code }).pipe(
       switchMap(({ token }) => this.fetchProfile(token).pipe(tap(user => {
         this.setToken(token);
         this.profile.set(user);
         this.notice.set(null);
       }))),
+    );
+  }
+
+  setupTwoFactor(): Observable<TwoFactorSetup> {
+    return this.http.post<TwoFactorSetup>(`${this.baseUrl}/users/me/2fa/setup`, {});
+  }
+
+  enableTwoFactor(code: string): Observable<readonly string[]> {
+    return this.http.post<{ recoveryCodes: string[] }>(`${this.baseUrl}/users/me/2fa/enable`, { code }).pipe(
+      map(result => result.recoveryCodes),
+      tap(() => this.markTwoFactor(true)),
+    );
+  }
+
+  disableTwoFactor(password: string, code: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/users/me/2fa/disable`, { password, code }).pipe(
+      tap(() => this.markTwoFactor(false)),
     );
   }
 
@@ -86,6 +138,10 @@ export class AuthService {
     this.setToken(null);
     this.profile.set(null);
     this.notice.set(message);
+  }
+
+  private markTwoFactor(enabled: boolean): void {
+    this.profile.update(user => (user ? { ...user, twoFactorEnabled: enabled } : user));
   }
 
   private fetchProfile(loginToken?: string): Observable<UserProfile> {

@@ -31,7 +31,9 @@
       </summary>
       <nav class="panel account-panel" aria-label="Account" (click)="account.open = false">
         @if (user) {
-          <strong>{{ user.username }}</strong><button type="button" (click)="auth.logout()">Log out</button>
+          <strong>{{ user.username }}</strong>
+          <a routerLink="/account/security">Account security</a>
+          <button type="button" (click)="auth.logout()">Log out</button>
           @if (auth.isAdmin()) { <a routerLink="/admin/movies/new">Add movie</a> }
         } @else if (auth.token()) {
           @if (auth.sessionNotice(); as message) {

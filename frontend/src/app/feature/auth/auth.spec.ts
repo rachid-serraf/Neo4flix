@@ -7,7 +7,7 @@ import { routes } from '../../app.routes';
 import { API_BASE_URL } from '../../core/api-config';
 import { authInterceptor } from '../../core/auth.interceptor';
 
-const profile = { id: 'user-1', username: 'film-fan', email: 'fan@example.test', role: 'USER' };
+const profile = { id: 'user-1', username: 'film-fan', email: 'fan@example.test', role: 'USER', twoFactorEnabled: false };
 const password = 'FixturePass123!';
 const tokenKey = 'neo4flix.token';
 
@@ -94,6 +94,61 @@ describe('Account forms', () => {
     fixture.detectChanges();
     expect(view.querySelector('.account-panel a[href="/login"]')).not.toBeNull();
     expect(localStorage.getItem(tokenKey)).toBeNull();
+  });
+
+  it('asks for a second factor on login and exchanges it for a session', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await router.navigateByUrl('/login');
+    fixture.detectChanges();
+    const view: HTMLElement = fixture.nativeElement;
+
+    submit(view, { email: profile.email, password });
+    const login = http.expectOne({ method: 'POST', url: '/api/users/auth/login' });
+    login.flush({ twoFactorRequired: true, challengeToken: 'challenge-token' });
+    fixture.detectChanges();
+    expect(localStorage.getItem(tokenKey)).toBeNull();
+    expect(view.querySelector('form[aria-label="Two-factor verification"]')).not.toBeNull();
+    http.expectNone('/api/users/me');
+
+    submit(view, { code: '123456' });
+    const verify = http.expectOne({ method: 'POST', url: '/api/users/auth/2fa/verify' });
+    expect(verify.request.body).toEqual({ challengeToken: 'challenge-token', code: '123456' });
+    expect(verify.request.headers.has('Authorization')).toBe(false);
+    verify.flush({ token: 'second-factor-token', tokenType: 'Bearer', expiresIn: 300 });
+    const me = http.expectOne({ method: 'GET', url: '/api/users/me' });
+    expect(me.request.headers.get('Authorization')).toBe('Bearer second-factor-token');
+    me.flush({ ...profile, twoFactorEnabled: true });
+
+    await vi.waitFor(() => expect(router.url).toBe('/'));
+    expect(localStorage.getItem(tokenKey)).toBe('second-factor-token');
+    fixture.detectChanges();
+    http.expectOne('/api/movies/genres').flush([]);
+    http.expectOne('/api/movies?page=0&size=24').flush({ items: [], page: 0, size: 24, total: 0 });
+  });
+
+  it('shows a verification error and lets the user switch to a recovery code', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await router.navigateByUrl('/login');
+    fixture.detectChanges();
+    const view: HTMLElement = fixture.nativeElement;
+
+    submit(view, { email: profile.email, password });
+    http.expectOne('/api/users/auth/login').flush({ twoFactorRequired: true, challengeToken: 'challenge-token' });
+    fixture.detectChanges();
+
+    submit(view, { code: '000000' });
+    http.expectOne('/api/users/auth/2fa/verify').flush(null, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    expect(view.querySelector('[role="alert"]')?.textContent).toContain('verification code is invalid');
+    expect(localStorage.getItem(tokenKey)).toBeNull();
+
+    const toggle = [...view.querySelectorAll<HTMLButtonElement>('form[aria-label="Two-factor verification"] button')]
+      .find(button => button.textContent?.includes('recovery code'))!;
+    toggle.click();
+    fixture.detectChanges();
+    expect(view.querySelector<HTMLInputElement>('input[name="code"]')?.getAttribute('inputmode')).toBe('text');
   });
 
   it('allows retry after rejected credentials and never saves a token if profile loading fails', async () => {

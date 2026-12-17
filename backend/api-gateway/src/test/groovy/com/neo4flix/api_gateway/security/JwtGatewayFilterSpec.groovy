@@ -49,6 +49,38 @@ class JwtGatewayFilterSpec extends Specification {
         exchange.response.statusCode == HttpStatus.UNAUTHORIZED
     }
 
+    def 'rejects a two-factor challenge token on protected routes'() {
+        given:
+        def challenge = Jwts.builder()
+                .subject('user-1')
+                .claim('purpose', '2fa')
+                .issuedAt(Date.from(Instant.now()))
+                .expiration(Date.from(Instant.now().plusSeconds(300)))
+                .signWith(key).compact()
+        def exchange = exchange('/users/me', challenge)
+        def chain = Mock(GatewayFilterChain)
+
+        when:
+        filter.filter(exchange, chain).block()
+
+        then:
+        0 * chain.filter(_)
+        exchange.response.statusCode == HttpStatus.UNAUTHORIZED
+    }
+
+    def 'allows the 2fa verification endpoint without a token'() {
+        given:
+        def exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.post('/users/auth/2fa/verify').build())
+        def chain = Mock(GatewayFilterChain)
+
+        when:
+        filter.filter(exchange, chain).block()
+
+        then:
+        1 * chain.filter(_) >> Mono.empty()
+    }
+
     def 'rejects a token without a subject or role'() {
         given:
         def exchange = exchange('/users/me', token(subject: null, role: null))

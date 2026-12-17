@@ -8,6 +8,8 @@ import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.support.UUIDStringGenerator;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Node("User")
 @Data
@@ -30,6 +32,10 @@ public class User {
 
     private boolean twoFactorEnabled;
     private String twoFactorSecret;
+    private Long twoFactorLastUsedStep;
+
+    @Builder.Default
+    private List<String> twoFactorRecoveryCodes = new ArrayList<>();
 
     private Instant createdAt;
 }

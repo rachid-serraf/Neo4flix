@@ -210,7 +210,29 @@ Content-Type: application/json
 {"email":"ada@example.com","password":"Example-Password9"}
 ```
 
-Registration returns HTTP `201` and the profile (`id`, `username`, `email`, `role`). Login returns `token`, `tokenType` (`Bearer`), and `expiresIn` (seconds). Send `Authorization: Bearer <token>` to `GET /users/me` and other protected gateway endpoints. Invalid submissions return `400`, incorrect credentials return `401`, and a duplicate email or username returns `409`. The user service's `/internal/users/{id}` lookup is protected by `X-Internal-Api-Key` and is intended only for the gateway.
+Registration returns HTTP `201` and the profile (`id`, `username`, `email`, `role`, `twoFactorEnabled`). Login returns `token`, `tokenType` (`Bearer`), and `expiresIn` (seconds), or — when 2FA is enabled — `{"twoFactorRequired":true,"challengeToken":"..."}`. Send `Authorization: Bearer <token>` to `GET /users/me` and other protected gateway endpoints. Invalid submissions return `400`, incorrect credentials return `401`, and a duplicate email or username returns `409`. The user service's `/internal/users/{id}` lookup is protected by `X-Internal-Api-Key` and is intended only for the gateway.
+
+#### Two-Factor Authentication (TOTP)
+
+Users manage 2FA from **Account → Account security** (`/account/security`), or through the API:
+
+| Method and path | Request | Success |
+| --- | --- | --- |
+| `POST /users/auth/2fa/verify` | `{"challengeToken":"...","code":"123456"}` (public) | `200` `{token, tokenType, expiresIn}` |
+| `POST /users/me/2fa/setup` | — | `200` `{secret, otpauthUri, qrCode}` (PNG data URI) |
+| `POST /users/me/2fa/enable` | `{"code":"123456"}` | `200` `{recoveryCodes:[...]}` (shown once) |
+| `POST /users/me/2fa/disable` | `{"password":"...","code":"123456"}` | `204` |
+
+How it works:
+
+1. **Enrollment:** `setup` generates a random 160-bit Base32 secret, stores it AES-256-GCM encrypted on the `User` node, and returns an `otpauth://totp/Neo4flix:<email>?...` URI plus a QR code. The user scans it with Google Authenticator, Authy, 1Password, or any TOTP app and confirms a 6-digit code. `enable` verifies the code, marks the account as protected, and returns 8 single-use recovery codes (only BCrypt hashes are stored).
+2. **Code generation:** both the app and the server compute `HMAC-SHA1(secret, floor(unixTime / 30))`, then dynamically truncate the digest to a 6-digit code — the standard RFC 6238 TOTP algorithm. Codes therefore change every 30 seconds and never travel over the network during setup.
+3. **Login:** after a correct password, an account with 2FA enabled receives a short-lived **challenge token** (`purpose: "2fa"`, 5 minutes) instead of an access token. This token has no role claim and is rejected by the user service, gateway, and downstream services, so it cannot be used to call any API. `POST /users/auth/2fa/verify` accepts a code from the current ±1 time step (3-step window for clock drift) or an unused recovery code, then issues the real access token.
+4. **Replay protection:** the server records the last accepted TOTP time step on the user; a code from that step (or earlier) is rejected. Recovery codes are removed from the account when used.
+5. **Disabling:** turning 2FA off requires the account password and a valid authenticator or recovery code.
+6. **Configuration:** set `TWO_FACTOR_ENCRYPTION_KEY` (≥32 bytes, defaults to `JWT_SECRET`) to encrypt stored TOTP secrets, and optionally `TWO_FACTOR_ISSUER` (default `Neo4flix`) as the label shown in authenticator apps.
+
+See [docs/two-factor-authentication.md](docs/two-factor-authentication.md) for the full flow, security model, API contract, and implementation walkthrough.
 
 ---
 

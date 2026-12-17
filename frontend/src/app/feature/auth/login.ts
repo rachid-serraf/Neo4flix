@@ -16,6 +16,9 @@ export class Login {
   protected readonly registeredEmail: string | undefined = this.router.currentNavigation()?.extras.state?.['registeredEmail'];
   protected readonly submitting = signal(false);
   protected readonly errorText = signal<string | null>(null);
+  protected readonly challengeToken = signal<string | null>(null);
+  protected readonly challengeEmail = signal('');
+  protected readonly usingRecoveryCode = signal(false);
 
   protected submit(event: Event): void {
     event.preventDefault();
@@ -29,11 +32,45 @@ export class Login {
     this.auth.login({ email, password })
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => {
-          const target = this.route.snapshot.queryParamMap.get('returnTo') ?? '';
-          void this.router.navigateByUrl(/^\/(?:ratings|watchlist|movies\/[\w%-]+(?:\/rate)?|admin\/movies\/(?:new|[\w%-]+\/edit))$/.test(target) ? target : '/');
+        next: result => {
+          if (result.kind === 'two-factor') {
+            this.challengeEmail.set(email);
+            this.challengeToken.set(result.challengeToken);
+            return;
+          }
+          this.finish();
         },
         error: error => this.errorText.set(errorMessage(error, 'Unable to log in. Try again.')),
       });
+  }
+
+  protected verify(event: Event): void {
+    event.preventDefault();
+    if (this.submitting()) return;
+    const token = this.challengeToken();
+    if (!token) return;
+    const fields = new FormData(event.currentTarget as HTMLFormElement);
+    const code = String(fields.get('code') ?? '').trim();
+    if (!code) return;
+
+    this.errorText.set(null);
+    this.submitting.set(true);
+    this.auth.verifyTwoFactor(token, code)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.submitting.set(false)))
+      .subscribe({
+        next: () => this.finish(),
+        error: error => this.errorText.set(errorMessage(error, 'Unable to verify the code. Try again.')),
+      });
+  }
+
+  protected cancelChallenge(): void {
+    this.challengeToken.set(null);
+    this.errorText.set(null);
+    this.usingRecoveryCode.set(false);
+  }
+
+  private finish(): void {
+    const target = this.route.snapshot.queryParamMap.get('returnTo') ?? '';
+    void this.router.navigateByUrl(/^\/(?:ratings|watchlist|movies\/[\w%-]+(?:\/rate)?|admin\/movies\/(?:new|[\w%-]+\/edit)|account\/security)$/.test(target) ? target : '/');
   }
 }

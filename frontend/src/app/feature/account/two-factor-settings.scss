@@ -1,0 +1,42 @@
+@use '../../../styles/breakpoints' as bp;
+
+.security-grid { display: grid; gap: var(--g-xl); align-items: start; }
+.security-panel {
+  display: grid;
+  gap: var(--g-lg);
+  max-width: 640px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--surface-low);
+}
+.enrollment { display: grid; gap: var(--g-lg); margin: 0; }
+.qr { width: 200px; height: 200px; padding: 8px; border-radius: var(--r-md); background: #fff; }
+figcaption { display: grid; justify-items: start; gap: var(--g-sm); }
+.secret, .uri {
+  padding: 6px 10px;
+  border-radius: var(--r);
+  background: var(--surface-lowest);
+  border: 1px solid var(--hairline);
+  font: 600 14px/1.5 var(--mono);
+  letter-spacing: .06em;
+  overflow-wrap: anywhere;
+}
+.uri { font-size: 12px; letter-spacing: 0; }
+.text-link { cursor: pointer; font-size: 13px; padding: 0; }
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recovery-codes code { font: 600 14px/1.4 var(--mono); letter-spacing: .08em; }
+
+@media (min-width: bp.$tablet) {
+  .enrollment { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+}
+@media (min-width: bp.$desktop) {
+  .security-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -50,6 +50,32 @@ class JwtServiceSpec extends Specification {
         claims.expiration.time - claims.issuedAt.time == 300_000
     }
 
+    def 'challenge tokens only prove the password step and cannot be used as access tokens'() {
+        given:
+        def user = User.builder().id('user-1').username('alice').role('ADMIN').build()
+
+        when:
+        def challenge = jwt.generateTwoFactorChallenge(user)
+        def claims = jwt.parse(challenge)
+
+        then:
+        claims['purpose'] == '2fa'
+        claims['role'] == null
+        claims.expiration.time - claims.issuedAt.time == 300_000
+        jwt.parseTwoFactorChallenge(challenge) == 'user-1'
+    }
+
+    def 'an access token is not accepted as a two-factor challenge'() {
+        given:
+        def user = User.builder().id('user-1').username('alice').role('USER').build()
+
+        when:
+        jwt.parseTwoFactorChallenge(jwt.generate(user))
+
+        then:
+        thrown(IllegalArgumentException)
+    }
+
     def 'rejects secrets shorter than 32 bytes'() {
         when:
         new JwtService('too-short', 5)

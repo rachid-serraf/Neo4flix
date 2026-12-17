@@ -15,7 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   const path = url.pathname.slice(prefix.length);
   const session = inject(AuthService);
-  const isPublicAuth = path.startsWith('/users/auth/');
+  const isPublicAuth = path === '/users/auth/login' || path === '/users/auth/register' || path === '/users/auth/2fa/verify';
   const token = isPublicAuth ? null : request.context.get(LOGIN_TOKEN) ?? session.token();
   const outgoing = token && !request.headers.has('Authorization')
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;

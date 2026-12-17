@@ -7,7 +7,7 @@ import { AuthService } from './service/auth.service';
 import { authInterceptor } from './auth.interceptor';
 
 const tokenKey = 'neo4flix.token';
-const profile = { id: 'user-1', username: 'fan', email: 'fan@example.test', role: 'USER' };
+const profile = { id: 'user-1', username: 'fan', email: 'fan@example.test', role: 'USER', twoFactorEnabled: false };
 
 describe('Gateway authentication', () => {
   let client: HttpClient;

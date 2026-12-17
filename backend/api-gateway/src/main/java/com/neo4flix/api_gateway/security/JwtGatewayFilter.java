@@ -78,7 +78,8 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
         if (header == null || !header.startsWith("Bearer ")) return false;
         try {
             Claims c = parser.parseSignedClaims(header.substring(7)).getPayload();
-            return c.getSubject() != null && c.get("role", String.class) != null;
+            boolean challenge = "2fa".equals(c.get("purpose", String.class));
+            return !challenge && c.getSubject() != null && c.get("role", String.class) != null;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }

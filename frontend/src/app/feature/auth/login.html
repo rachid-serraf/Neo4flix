@@ -1,11 +1,27 @@
-<app-auth-layout artwork="artwork/crimson-noir.svg" heading="Welcome back" description="Log in to your Neo4flix account.">
+<app-auth-layout artwork="artwork/crimson-noir.svg" [heading]="challengeToken() ? 'Two-factor verification' : 'Welcome back'" [description]="challengeToken() ? 'Enter the 6-digit code from your authenticator app, or use one of your recovery codes.' : 'Log in to your Neo4flix account.'">
   @if (registeredEmail) { <p role="status">Account created. Log in to continue.</p> }
-  <form class="form-stack" aria-label="Log in" [attr.aria-busy]="submitting()" (submit)="submit($event)" (input)="errorText.set(null)">
-    <label class="field">Email address<input name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" [value]="registeredEmail ?? ''" required /></label>
-    <label class="field">Password<input name="password" type="password" autocomplete="current-password" required /></label>
-    @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
-    <button type="submit" class="action primary" [disabled]="submitting()">{{ submitting() ? 'Logging in…' : 'Log in' }}</button>
-    <!-- TODO: Add single sign-on when the user service supports it. -->
-  </form>
-  <p class="muted">New to Neo4flix? <a class="text-link" routerLink="/register" queryParamsHandling="preserve">Create an account</a></p>
+  @if (challengeToken()) {
+    <p class="muted">Signing in as {{ challengeEmail() }}</p>
+    <form class="form-stack" aria-label="Two-factor verification" [attr.aria-busy]="submitting()" (submit)="verify($event)" (input)="errorText.set(null)">
+      <label class="field">
+        {{ usingRecoveryCode() ? 'Recovery code' : 'Verification code' }}
+        <input name="code" [attr.inputmode]="usingRecoveryCode() ? 'text' : 'numeric'" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="32" required autofocus />
+      </label>
+      @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+      <button type="submit" class="action primary" [disabled]="submitting()">{{ submitting() ? 'Verifying…' : 'Verify and log in' }}</button>
+      <div class="action-row">
+        <button type="button" class="text-link" (click)="usingRecoveryCode.set(!usingRecoveryCode()); errorText.set(null)">{{ usingRecoveryCode() ? 'Use authenticator code' : 'Use a recovery code' }}</button>
+        <button type="button" class="text-link" (click)="cancelChallenge()">Use a different account</button>
+      </div>
+    </form>
+  } @else {
+    <form class="form-stack" aria-label="Log in" [attr.aria-busy]="submitting()" (submit)="submit($event)" (input)="errorText.set(null)">
+      <label class="field">Email address<input name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" [value]="registeredEmail ?? ''" required /></label>
+      <label class="field">Password<input name="password" type="password" autocomplete="current-password" required /></label>
+      @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
+      <button type="submit" class="action primary" [disabled]="submitting()">{{ submitting() ? 'Logging in…' : 'Log in' }}</button>
+      <!-- TODO: Add single sign-on when the user service supports it. -->
+    </form>
+    <p class="muted">New to Neo4flix? <a class="text-link" routerLink="/register" queryParamsHandling="preserve">Create an account</a></p>
+  }
 </app-auth-layout>
