@@ -79,9 +79,8 @@ neo4flix/
 │   ├── rating-service/      # Movie ratings CRUD & averages
 │   └── recommendation-service/ # Cypher-powered recommendation engine
 ├── frontend/                # Angular web application
-├── neo4j/
-│   └── seed.cypher          # Initial movies, genres, and constraints
-├── nginx/                   # Reverse proxy & HTTPS/TLS configuration
+├── apache/                  # Apache web server for the UI + /api reverse proxy
+├── backend/Dockerfile       # Shared multi-stage image for Spring services
 ├── docker-compose.yml       # Full stack orchestration
 ├── .env.example             # Environment variable template (copy to .env)
 └── README.md
@@ -131,9 +130,11 @@ Follow a single service (`movie-service`, `user-service`, `rating-service`, `rec
 Useful flags: `--no-neo4j`, `--no-frontend`, and `--only movie-service,user-service`.
 
 ### 4. Access the Services
-* **Frontend Application:** `https://localhost`
+* **Frontend Application (Apache):** `http://localhost` (or `APACHE_HTTP_PORT`)
+* **Backend API (proxied by Apache):** `http://localhost/api/...`
 * **Neo4j Browser:** `http://localhost:7474`
-* **API Gateway / Swagger Docs:** `https://localhost/swagger-ui.html`
+
+Apache serves the built Angular app, falls back to `index.html` for client-side routes, and proxies `/api/*` to the containerized `api-gateway`. The Spring services are only reachable on the Compose network.
 
 ---
 

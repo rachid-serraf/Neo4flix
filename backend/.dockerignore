@@ -1,0 +1,13 @@
+.gradle/
+build/
+**/build/
+bin/
+**/bin/
+.env
+*.env
+.gradle
+**/*.jar
+!gradle/wrapper/gradle-wrapper.jar
+db/data/
+**/.git/
+*.log

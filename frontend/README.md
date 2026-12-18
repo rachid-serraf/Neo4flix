@@ -1,6 +1,6 @@
 # Neo4flix UI
 
-Start the backend and its API gateway, then run `npm ci` and `npm start` from this directory and open <http://localhost:4200>. The gateway defaults to `http://localhost:8080`; configure it in `src/environments/environment.ts`.
+Start the backend and its API gateway, then run `npm ci` and `npm start` from this directory and open <http://localhost:4200>. Development builds use `src/environments/environment.ts` (`http://localhost:8080`), while production/deploy builds use `src/environments/environment.development.ts` (`/api`, proxied by Apache in Docker).
 
 | Route | Data source |
 | --- | --- |
