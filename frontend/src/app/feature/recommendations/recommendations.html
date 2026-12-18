@@ -1,10 +1,40 @@
 <main>
   <app-collection-heading eyebrow="Discovery / For you" heading="Recommendations"
-    description="Discover movies based on your ratings and interests." />
+    description="Picked from your ratings, your watchlist, and viewers with similar taste." />
   <section class="frame page-section">
     <div class="section-line">
-      <div><h2 class="section-title">Picked for you</h2><p class="muted">Personalized recommendations aren’t available yet.</p></div>
+      <div><h2 class="section-title">Picked for you</h2>
+        <p class="muted" role="status">
+          @if (auth.token() && feed.isLoading() && !feed.hasValue()) { Loading your recommendations… }
+          @else if (movies().length) { {{ movies().length }} of {{ total() }} suggestions. }
+        </p>
+      </div>
       <a class="action" routerLink="/search">Browse movies</a>
     </div>
+
+    @if (!auth.token()) {
+      <app-library-sign-in message="Log in to see recommendations based on your activity." />
+    } @else if (feed.error()) {
+      <app-error-state title="Unable to load your recommendations" [message]="loadError()" (retry)="retry()" />
+    } @else if (!feed.hasValue()) {
+      <p class="muted" role="status">Loading your recommendations…</p>
+    } @else if (!movies().length) {
+      <p class="muted">No recommendations yet. Rate or save a few movies and check back.</p>
+    } @else {
+      <div class="poster-grid movies">
+        @for (movie of movies(); track movie.id) { <app-movie-card [movie]="movie" /> }
+      </div>
+      @if (moreError(); as error) {
+        <app-error-state title="Unable to load more recommendations" [message]="error" (retry)="loadMore()" />
+      } @else if (hasMore()) {
+        <div class="catalog-pagination">
+          <button #loadMoreTrigger class="action" type="button" [disabled]="loadingMore()" (click)="loadMore()">
+            {{ loadingMore() ? 'Loading more…' : 'Load more recommendations' }}
+          </button>
+        </div>
+      } @else {
+        <p class="muted">All recommendations loaded.</p>
+      }
+    }
   </section>
 </main>

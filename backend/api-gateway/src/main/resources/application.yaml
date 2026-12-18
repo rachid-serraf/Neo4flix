@@ -23,9 +23,7 @@ spring:
             - id: recommendation-service
               uri: ${RECOMMENDATION_SERVICE_URL:http://localhost:8084}
               predicates:
-                - Path=/recommendations/**
-              filters:
-                - StripPrefix=1
+                - Path=/recommendations,/recommendations/**
           globalcors:
             cors-configurations:
               '[/**]':

@@ -1,4 +1,4 @@
-<app-auth-layout artwork="artwork/crimson-noir.svg" [heading]="challengeToken() ? 'Two-factor verification' : 'Welcome back'" [description]="challengeToken() ? 'Enter the 6-digit code from your authenticator app, or use one of your recovery codes.' : 'Log in to your Neo4flix account.'">
+<app-auth-layout artwork="artwork/iron-horizon.svg" [heading]="challengeToken() ? 'Two-factor verification' : 'Welcome back'" [description]="challengeToken() ? 'Enter the 6-digit code from your authenticator app, or use one of your recovery codes.' : 'Log in to your Neo4flix account.'">
   @if (registeredEmail) { <p role="status">Account created. Log in to continue.</p> }
   @if (challengeToken()) {
     <p class="muted">Signing in as {{ challengeEmail() }}</p>

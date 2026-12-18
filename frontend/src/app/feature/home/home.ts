@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Movie } from '../../core/models/movie';
+import { RecommendationService } from '../../core/service/recommendation.service';
 import { MovieCatalog } from '../catalog/movie-catalog';
 import { FeaturedMovie } from './featured-movie';
 
@@ -8,10 +9,12 @@ import { FeaturedMovie } from './featured-movie';
   imports: [MovieCatalog, FeaturedMovie],
   template: `<main>
     <app-featured-movie [movie]="featured()" />
-    <app-movie-catalog (firstMovie)="featured.set($event)" />
+    <app-movie-catalog (firstMovie)="catalogFirst.set($event)" />
   </main>`,
 })
 export class Home {
-  // TODO: Feature the signed-in user's top recommendation once the backend exposes it.
-  protected readonly featured = signal<Movie | null>(null);
+  private readonly recommendations = inject(RecommendationService);
+  protected readonly catalogFirst = signal<Movie | null>(null);
+  // Signed-in users see their top recommendation; everyone else falls back to the catalog.
+  protected readonly featured = computed(() => this.recommendations.featured() ?? this.catalogFirst());
 }
