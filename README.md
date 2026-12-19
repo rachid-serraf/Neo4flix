@@ -130,9 +130,11 @@ Follow a single service (`movie-service`, `user-service`, `rating-service`, `rec
 Useful flags: `--no-neo4j`, `--no-frontend`, and `--only movie-service,user-service`.
 
 ### 4. Access the Services
-* **Frontend Application (Apache):** `http://localhost` (or `APACHE_HTTP_PORT`)
-* **Backend API (proxied by Apache):** `http://localhost/api/...`
+* **Frontend Application (Apache):** `https://localhost` (or `APACHE_HTTPS_PORT`; HTTP redirects to HTTPS)
+* **Backend API (proxied by Apache):** `https://localhost/api/...`
 * **Neo4j Browser:** `http://localhost:7474`
+
+Apache generates a self-signed certificate for `localhost` during the image build. Browsers will warn until you accept it (or replace `/usr/local/apache2/conf/server.crt` and `server.key` with a trusted certificate).
 
 Apache serves the built Angular app, falls back to `index.html` for client-side routes, and proxies `/api/*` to the containerized `api-gateway`. The Spring services are only reachable on the Compose network.
 

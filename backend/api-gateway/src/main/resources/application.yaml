@@ -27,7 +27,7 @@ spring:
           globalcors:
             cors-configurations:
               '[/**]':
-                allowedOrigins: ${CORS_ORIGINS:http://localhost:4200}
+                allowedOrigins: ${CORS_ORIGINS:https://localhost,http://localhost:4200}
                 allowedMethods: [ GET, POST, PUT, DELETE, OPTIONS ]
                 allowedHeaders: [ Authorization, Content-Type ]
                 maxAge: 3600
