@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
   selector: 'app-search-bar',
   template: `
     <form role="search" (submit)="$event.preventDefault(); open(query.value)">
-      <input #query type="search" aria-label="Search by movie title" placeholder="Search movie titles…" />
+      <input #query type="search" aria-label="Search by movie title or description" placeholder="Search titles or descriptions…" />
       <button type="submit" aria-label="Open catalog search"><svg class="icon" aria-hidden="true"><use href="icons.svg#search" /></svg></button>
     </form>`,
   styles: `

@@ -20,7 +20,9 @@ public class MovieQueryRepository {
 
     private static final String FILTER = """
         MATCH (m:Movie)
-        WHERE ($title IS NULL OR toLower(m.title) CONTAINS toLower($title))
+        WHERE ($title IS NULL
+               OR toLower(m.title) CONTAINS toLower($title)
+               OR toLower(coalesce(m.description, '')) CONTAINS toLower($title))
           AND ($year IS NULL OR m.releaseYear = $year)
           AND ($genre IS NULL OR EXISTS {
                 MATCH (m)-[:IN_GENRE]->(g0:Genre)

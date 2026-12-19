@@ -71,7 +71,8 @@ describe('Returning from movie details', () => {
     const url = '/search?q=Film&genre=Drama&year=2000';
     const harness = await RouterTestingHarness.create(url);
     http.expectOne('/api/movies/genres').flush(['Drama']);
-    http.expectOne('/api/movies?title=Film&genre=Drama&year=2000&size=24').flush({ items: movies.slice(0, 24) });
+    http.expectOne('/api/movies?title=Film&genre=Drama&year=2000&page=0&size=24')
+      .flush({ page: 0, size: 24, total: movies.length, items: movies.slice(0, 24) });
     await harness.fixture.whenStable();
     harness.detectChanges();
     const view = harness.routeNativeElement!;
@@ -88,7 +89,8 @@ describe('Returning from movie details', () => {
     http.expectNone(request => request.url === '/api/movies');
 
     await harness.navigateByUrl('/search?genre=Comedy');
-    http.expectOne('/api/movies?genre=Comedy&size=24').flush({ items: [] });
+    http.expectOne('/api/movies?genre=Comedy&page=0&size=24')
+      .flush({ page: 0, size: 24, total: 0, items: [] });
   });
 
   it('still returns to the catalog after visiting the movie’s rating editor', async () => {

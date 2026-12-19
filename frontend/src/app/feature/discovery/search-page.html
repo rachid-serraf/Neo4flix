@@ -1,20 +1,39 @@
-@let movies = results.hasValue() ? results.value() : [];
+@let films = movies();
 <main>
   <app-collection-heading eyebrow="Discovery / Catalog" heading="Search movies"
-    description="Look up a title, explore a genre, or narrow the catalog to a release window." />
+    description="Look up a movie by title or description, explore a genre, or narrow the catalog to a release window." />
   <section class="frame page-section">
     <app-discovery-filters [withQuery]="true" [query]="q() ?? ''" [genre]="genre() ?? ''" [year]="year() ?? ''" />
-    <div class="section-line"><h2 class="section-title">Results</h2><span class="number">{{ movies.length }} TITLES</span></div>
-    @if (results.error()) {
-      <app-error-state [message]="errorText()" (retry)="results.reload()" />
-    } @else if (results.isLoading()) {
-      <p class="muted">Loading movies…</p>
-    } @else if (!movies.length) {
-      <p class="muted">No movies match your filters. Try another title, genre, or release year.</p>
+    <div class="section-line">
+      <h2 class="section-title">Results</h2>
+      <span class="number" role="status">
+        @if (isLoading() && !films.length) { Loading… }
+        @else { Showing {{ films.length }} of {{ total() }} titles }
+      </span>
+    </div>
+    @if (!films.length) {
+      @if (errorText()) {
+        <app-error-state title="Unable to load movies" [message]="errorText() ?? ''" (retry)="loadMore()" />
+      } @else if (isLoading()) {
+        <p class="muted">Loading movies…</p>
+      } @else {
+        <p class="muted">No movies match your filters. Try another title, keyword, genre, or release year.</p>
+      }
     } @else {
       <div class="poster-grid">
-        @for (movie of movies; track movie.id) { <app-movie-card [movie]="movie" /> }
+        @for (movie of films; track movie.id) { <app-movie-card [movie]="movie" /> }
       </div>
+      @if (errorText()) {
+        <app-error-state title="Unable to load more movies" [message]="errorText() ?? ''" (retry)="loadMore()" />
+      } @else if (hasMore()) {
+        <div class="catalog-pagination">
+          <button #loadMoreTrigger class="action" type="button" [disabled]="isLoading()" (click)="loadMore()">
+            {{ isLoading() ? 'Loading more movies…' : 'Load more movies' }}
+          </button>
+        </div>
+      } @else {
+        <p class="muted">All matching movies loaded.</p>
+      }
     }
   </section>
 </main>

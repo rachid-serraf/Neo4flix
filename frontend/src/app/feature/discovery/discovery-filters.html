@@ -1,7 +1,7 @@
 <form aria-label="Discovery filters" (submit)="submit($event)">
   <div class="tools"><h2><svg class="icon" aria-hidden="true"><use href="icons.svg#filters" /></svg>Filters</h2><button type="reset">Reset fields</button></div>
   <div class="fields">
-    @if (withQuery()) { <label class="field query">Title<input name="query" type="search" [value]="query()" placeholder="Enter a movie title" /></label> }
+    @if (withQuery()) { <label class="field query">Title or description<input name="query" type="search" [value]="query()" placeholder="Enter a title or keyword" /></label> }
     <label class="field">Genre<select name="genre">
       <option value="" [selected]="!genre()">All genres</option>
       @for (item of genres(); track item) { <option [value]="item" [selected]="item === genre()">{{ item }}</option> }

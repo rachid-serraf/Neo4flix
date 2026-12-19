@@ -143,7 +143,7 @@ Apache serves the built Angular app, falls back to `index.html` for client-side 
 | Service | Base Path | Responsibilities |
 | :--- | :--- | :--- |
 | **User Service** | `/users/auth`, `/users/me` | Registration, login, JWT issuance, and the signed-in user's profile |
-| **Movie Service** | `/api/movies` | Create/update/delete movies, multi-criteria search (title, genre, year) |
+| **Movie Service** | `/api/movies` | Create/update/delete movies, multi-criteria search (title/description, genre, year) |
 | **Rating Service** | `/ratings`, `/watchlist` | [Personal ratings, movie summaries, and watchlists](backend/rating-service/README.md) |
 | **Recommendation Service** | `/api/recommendations` | Personalized movie suggestions filtered by genre and release year |
 

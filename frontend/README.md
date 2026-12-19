@@ -5,7 +5,7 @@ Start the backend and its API gateway, then run `npm ci` and `npm start` from th
 | Route | Data source |
 | --- | --- |
 | `/` | The first movie from `GET /movies` is featured above the paginated catalog |
-| `/search` | Title, genre, and release-year filters backed by `GET /movies` and `GET /movies/genres` |
+| `/search` | Title/description keyword, genre, and release-year filters backed by paginated `GET /movies` and `GET /movies/genres` |
 | `/movies/:id` | Public movie details and catalog score; signed-in viewers get `GET /ratings/movie/:id/summary` and a watchlist toggle |
 | `/movies/:id/rate` | Pre-filled personal score; create, update, or remove a rating in half-star steps from 0.5 to 5 |
 | `/ratings` | Paginated `GET /ratings/me`; edit or remove ratings |
