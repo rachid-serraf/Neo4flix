@@ -72,7 +72,7 @@ public class RecommendationRepository {
               WITH rec, raw, collect(DISTINCT rg.name) AS recGenres
               RETURN rec, 0.0 AS collab,
                      raw / CASE WHEN size(recGenres) = 0 THEN 1.0 ELSE size(recGenres) END AS content,
-                     0.0 AS title
+                     0.0 AS franchise
 
               UNION ALL
 
@@ -82,7 +82,7 @@ public class RecommendationRepository {
                 AND NOT EXISTS { MATCH (u)-[:WATCHLIST]->(rec) }
                 AND r.value >= $minRating
               WITH rec, sum(s.score * r.value) / sum(s.score) AS collab
-              RETURN rec, collab, 0.0 AS content, 0.0 AS title
+              RETURN rec, collab, 0.0 AS content, 0.0 AS franchise
 
               UNION ALL
 
@@ -91,73 +91,46 @@ public class RecommendationRepository {
               WHERE NOT EXISTS { MATCH (u)-[:RATED]->(rec) }
                 AND NOT EXISTS { MATCH (u)-[:WATCHLIST]->(rec) }
               WITH rec, sum(s.score) * 0.5 AS collab
-              RETURN rec, collab, 0.0 AS content, 0.0 AS title
+              RETURN rec, collab, 0.0 AS content, 0.0 AS franchise
 
               UNION ALL
 
-              // Franchise/title branch: a movie rated 4-5 stars pulls in same-name
-              // movies (e.g. "Iron Man" -> "Iron Man 2", "Iron Man 3").
-              // Titles are normalized by dropping a trailing/leading article,
-              // subtitles after ": " or " - ", and trailing sequel markers
-              // (numbers, roman numerals, "Part X", ...). A candidate matches on
-              // its normalized title, a shared first-three-word prefix
-              // ("Harry Potter ..."), or a title-prefix relationship
-              // ("The Matrix" -> "The Matrix Reloaded").
+              // Franchise branch: movies related to liked movies through curated
+              // SEQUEL_OF, PREQUEL_OF or SAME_FRANCHISE relationships.
               MATCH (u:User {id: $userId})-[lr:RATED]->(liked:Movie)
-              WHERE lr.value >= 4 AND liked.title IS NOT NULL
-              WITH u, apoc.text.regreplace(toLower(trim(liked.title)), '(?i),\\s*(the|a|an)$', '') AS t1
-              WITH u, apoc.text.regreplace(t1, '(?i)^(the|a|an)\\s+', '') AS t2
-              WITH u, apoc.text.regreplace(t2, '(?i)\\s*(:\\s+|\\s[-–—]\\s).*$', '') AS t3
-              WITH u, trim(apoc.text.regreplace(
-                     t3, '(?i)\\s+(\\d+|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|part\\s+\\w+|chapter\\s+\\w+)$', ''
-                   )) AS base
-              WHERE base <> ''
-              WITH u, base, apoc.text.split(base, '\\s+') AS words
-              WITH u, collect(DISTINCT base) AS bases,
-                     collect(DISTINCT apoc.text.join(words[0..3], ' ')) AS shorts
-              MATCH (rec:Movie)
-              WHERE NOT EXISTS { MATCH (u)-[:RATED]->(rec) }
+              WHERE lr.value >= 4
+              MATCH (liked)-[:SEQUEL_OF|PREQUEL_OF|SAME_FRANCHISE]-(rec:Movie)
+              WHERE rec <> liked
+                AND NOT EXISTS { MATCH (u)-[:RATED]->(rec) }
                 AND NOT EXISTS { MATCH (u)-[:WATCHLIST]->(rec) }
-                AND rec.title IS NOT NULL
-              WITH rec, bases, shorts,
-                   apoc.text.regreplace(toLower(trim(rec.title)), '(?i),\\s*(the|a|an)$', '') AS r1
-              WITH rec, bases, shorts, apoc.text.regreplace(r1, '(?i)^(the|a|an)\\s+', '') AS r2
-              WITH rec, bases, shorts, apoc.text.regreplace(r2, '(?i)\\s*(:\\s+|\\s[-–—]\\s).*$', '') AS r3
-              WITH rec, bases, shorts, trim(apoc.text.regreplace(
-                     r3, '(?i)\\s+(\\d+|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|part\\s+\\w+|chapter\\s+\\w+)$', ''
-                   )) AS recBase
-              WITH rec, bases, shorts, recBase, apoc.text.split(recBase, '\\s+') AS recWords
-              WITH rec, bases, shorts, recBase, apoc.text.join(recWords[0..3], ' ') AS recShort
-              WITH rec, recBase, recShort, bases, shorts,
-                   (CASE WHEN recBase IN bases THEN 1.0 ELSE 0.0 END
-                    + CASE WHEN recShort IN shorts THEN 1.0 ELSE 0.0 END
-                    + CASE WHEN any(k IN bases WHERE size(k) >= 4
-                                    AND (recBase STARTS WITH k OR k STARTS WITH recBase))
-                           THEN 1.0 ELSE 0.0 END) AS title
-              WHERE title > 0
-              RETURN rec, 0.0 AS collab, 0.0 AS content, title
+              WITH rec, count(DISTINCT liked) AS likedCount
+              RETURN rec, 0.0 AS collab, 0.0 AS content, toFloat(likedCount) AS franchise
             }
-            WITH rec, sum(collab) AS collabRaw, sum(content) AS contentRaw, sum(title) AS titleRaw
-            WITH collect({rec: rec, c: collabRaw, b: contentRaw, t: titleRaw}) AS rows,
-                 max(collabRaw) AS maxC, max(contentRaw) AS maxB, max(titleRaw) AS maxT
+            WITH rec, sum(collab) AS collabRaw, sum(content) AS contentRaw, sum(franchise) AS franchiseRaw
+            WITH collect({rec: rec, c: collabRaw, b: contentRaw, f: franchiseRaw}) AS rows,
+                 max(collabRaw) AS maxC, max(contentRaw) AS maxB, max(franchiseRaw) AS maxF
             UNWIND rows AS row
             WITH row.rec AS rec,
                  row.c / CASE WHEN maxC > 0 THEN maxC ELSE 1.0 END AS normC,
                  row.b / CASE WHEN maxB > 0 THEN maxB ELSE 1.0 END AS normB,
-                 row.t / CASE WHEN maxT > 0 THEN maxT ELSE 1.0 END AS normT
-            WITH rec, 0.5 * normC + 0.2 * normB + 0.3 * normT AS score
+                 row.f / CASE WHEN maxF > 0 THEN maxF ELSE 1.0 END AS normF
+            WITH rec, 0.5 * normC + 0.2 * normB + 0.3 * normF AS score
             ORDER BY score DESC, rec.id ASC
             """ + PAGE_TAIL;
 
     private static final String COLD_START = """
+            MATCH (:User)-[cr:RATED]->(:Movie)
+            WITH avg(cr.value) AS catalogAverage
             MATCH (rec:Movie)
             WHERE rec.releaseYear IS NOT NULL
               AND NOT EXISTS { MATCH (:User {id: $userId})-[:RATED]->(rec) }
               AND NOT EXISTS { MATCH (:User {id: $userId})-[:WATCHLIST]->(rec) }
             OPTIONAL MATCH (u:User)-[r:RATED]->(rec)
-            WITH rec, avg(r.value) AS avgUserRating, count(DISTINCT u) AS ratingCount
+            WITH rec, catalogAverage, avg(r.value) AS avgUserRating, count(DISTINCT u) AS ratingCount
             WHERE ratingCount >= $minRatings
-            WITH rec, avgUserRating AS score
+            WITH rec, avgUserRating, ratingCount,
+                 (toFloat(ratingCount) / (ratingCount + $m)) * avgUserRating
+                 + ($m / (ratingCount + $m)) * catalogAverage AS score
             ORDER BY score DESC, ratingCount DESC, rec.id ASC
             """ + PAGE_TAIL;
 
@@ -168,10 +141,11 @@ public class RecommendationRepository {
         return fetchPage(HYBRID, params, page, size);
     }
 
-    public RecommendationPage coldStartPage(String userId, int page, int size, int skip, int minRatings) {
+    public RecommendationPage coldStartPage(String userId, int page, int size, int skip, int minRatings, double m) {
         Map<String, Object> params = params(size, skip);
         params.put("userId", userId);
         params.put("minRatings", minRatings);
+        params.put("m", m);
         return fetchPage(COLD_START, params, page, size);
     }
 

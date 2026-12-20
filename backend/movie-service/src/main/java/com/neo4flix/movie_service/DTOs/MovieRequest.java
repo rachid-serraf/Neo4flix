@@ -16,4 +16,7 @@ public record MovieRequest(
         @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$") String releaseDate,
         @Positive @Max(1000) Integer runtime,
         @DecimalMin("0.0") @DecimalMax("10.0") Double tmdbVoteAverage,
-        @PositiveOrZero Integer tmdbVoteCount) {}
+        @PositiveOrZero Integer tmdbVoteCount,
+        @Size(max = 100) Set<@NotBlank @Size(max = 100) String> sequelOfIds,
+        @Size(max = 100) Set<@NotBlank @Size(max = 100) String> prequelOfIds,
+        @Size(max = 100) Set<@NotBlank @Size(max = 100) String> sameFranchiseIds) {}

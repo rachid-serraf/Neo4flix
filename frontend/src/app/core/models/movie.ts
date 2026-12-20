@@ -1,3 +1,9 @@
+export interface MovieLink {
+  readonly id: string;
+  readonly title: string;
+  readonly releaseYear: number | null;
+}
+
 export interface Movie {
   readonly id: string;
   readonly title: string;
@@ -14,6 +20,9 @@ export interface Movie {
   readonly runtime: number | null;
   readonly tmdbVoteAverage: number | null;
   readonly tmdbVoteCount: number | null;
+  readonly sequelOf?: readonly MovieLink[];
+  readonly prequelOf?: readonly MovieLink[];
+  readonly sameFranchise?: readonly MovieLink[];
 }
 
 export interface PageResponse<T> {

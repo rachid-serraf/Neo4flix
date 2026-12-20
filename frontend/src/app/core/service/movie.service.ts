@@ -25,6 +25,9 @@ export interface MovieWrite {
   readonly runtime: number | null;
   readonly tmdbVoteAverage: number | null;
   readonly tmdbVoteCount: number | null;
+  readonly sequelOfIds?: readonly string[];
+  readonly prequelOfIds?: readonly string[];
+  readonly sameFranchiseIds?: readonly string[];
 }
 
 @Injectable({ providedIn: 'root' })

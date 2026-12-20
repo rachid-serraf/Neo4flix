@@ -18,5 +18,19 @@ CALL {
       m.runtime = CASE WHEN row.runtime = '' THEN null ELSE toInteger(row.runtime) END,
       m.releaseDate = CASE WHEN row.releaseDate = '' THEN null ELSE row.releaseDate END,
       m.tmdbVoteAverage = CASE WHEN row.voteAverage = '' THEN null ELSE toFloat(row.voteAverage) END,
-      m.tmdbVoteCount = CASE WHEN row.voteCount = '' THEN null ELSE toInteger(row.voteCount) END
+      m.tmdbVoteCount = CASE WHEN row.voteCount = '' THEN null ELSE toInteger(row.voteCount) END,
+      m.tmdbCollectionId = CASE WHEN row.collectionId = '' THEN null ELSE toInteger(row.collectionId) END,
+      m.tmdbCollectionName = CASE WHEN row.collectionName = '' THEN null ELSE row.collectionName END
 } IN TRANSACTIONS OF 1000 ROWS;
+
+// 3. Movies in the same TMDB collection become franchise peers.
+MATCH ()-[r:SAME_FRANCHISE]->() DELETE r;
+
+MATCH (m:Movie)
+WHERE m.tmdbCollectionId IS NOT NULL
+WITH m.tmdbCollectionId AS collectionId, collect(m) AS movies
+WHERE size(movies) > 1
+UNWIND movies AS a
+UNWIND movies AS b
+WITH a, b WHERE elementId(a) <> elementId(b)
+MERGE (a)-[:SAME_FRANCHISE]->(b);

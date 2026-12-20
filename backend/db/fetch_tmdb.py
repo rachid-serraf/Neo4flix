@@ -45,6 +45,8 @@ FIELDS = [
     "overview",
     "voteAverage",
     "voteCount",
+    "collectionId",
+    "collectionName",
 ]
 
 
@@ -94,11 +96,14 @@ def to_row(tmdb_id: str, imdb_id: str, movie: dict | None) -> dict:
             "overview": "",
             "voteAverage": "",
             "voteCount": "",
+            "collectionId": "",
+            "collectionName": "",
         }
 
     poster_path = movie.get("poster_path") or ""
     backdrop_path = movie.get("backdrop_path") or ""
     overview = (movie.get("overview") or "").replace("\r", " ").replace("\n", " ").strip()
+    collection = movie.get("belongs_to_collection") or {}
 
     return {
         "tmdbId": tmdb_id,
@@ -111,6 +116,8 @@ def to_row(tmdb_id: str, imdb_id: str, movie: dict | None) -> dict:
         "overview": overview,
         "voteAverage": movie.get("vote_average") if movie.get("vote_average") is not None else "",
         "voteCount": movie.get("vote_count") if movie.get("vote_count") is not None else "",
+        "collectionId": collection.get("id") if collection else "",
+        "collectionName": (collection.get("name") or "").replace("\r", " ").replace("\n", " ").strip(),
     }
 
 
@@ -118,7 +125,10 @@ def read_existing(path: Path) -> dict[str, dict]:
     if not path.exists():
         return {}
     with path.open(newline="", encoding="utf-8") as handle:
-        return {row["tmdbId"]: row for row in csv.DictReader(handle) if row.get("tmdbId")}
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or not set(FIELDS).issubset(reader.fieldnames):
+            return {}
+        return {row["tmdbId"]: row for row in reader if row.get("tmdbId")}
 
 
 def read_links(path: Path) -> list[tuple[str, str]]:

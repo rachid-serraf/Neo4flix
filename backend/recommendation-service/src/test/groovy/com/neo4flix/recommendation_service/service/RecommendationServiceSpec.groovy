@@ -8,18 +8,20 @@ import spock.lang.Specification
 class RecommendationServiceSpec extends Specification {
 
     RecommendationRepository repository = Mock()
-    RecommendationService service = new RecommendationService(repository)
+    RecommendationService service = new RecommendationService(repository, 50)
 
     def 'returns activity-based recommendations with zero-based pagination'() {
         given:
-        def page = new RecommendationPage([new RecommendationResponse('m1', 'One', 2000, ['Drama'], 0.9)], 0, 12, 1)
+        def page = new RecommendationPage([new RecommendationResponse(
+                'm1', 'One', 2000, ['Drama'], 0.9d,
+                null, null, null, null, null, null, null, null, null, null, null)], 0, 12, 1)
 
         when:
         def result = service.personalized('u1', 0, 12)
 
         then:
         1 * repository.hybridPage('u1', 0, 12, 0, 3.5) >> page
-        0 * repository.coldStartPage(_, _, _, _, _)
+        0 * repository.coldStartPage(_, _, _, _, _, _)
         result == page
     }
 
@@ -27,14 +29,16 @@ class RecommendationServiceSpec extends Specification {
         given:
         def empty = new RecommendationPage([], 0, 12, 0)
         def popular = new RecommendationPage(
-                [new RecommendationResponse('m2', 'Two', 1999, ['Comedy'], 4.5)], 0, 12, 1)
+                [new RecommendationResponse(
+                        'm2', 'Two', 1999, ['Comedy'], 4.5d,
+                        null, null, null, null, null, null, null, null, null, null, null)], 0, 12, 1)
 
         when:
         def result = service.personalized('new-user', 0, 12)
 
         then:
         1 * repository.hybridPage('new-user', 0, 12, 0, 3.5) >> empty
-        1 * repository.coldStartPage('new-user', 0, 12, 0, 20) >> popular
+        1 * repository.coldStartPage('new-user', 0, 12, 0, 20, 50) >> popular
         result.items() == popular.items()
         result.total() == 1
     }
@@ -46,7 +50,7 @@ class RecommendationServiceSpec extends Specification {
         then:
         1 * repository.hybridPage('u1', 2, 12, 24, 3.5) >>
                 new RecommendationPage([], 2, 12, 5)
-        0 * repository.coldStartPage(_, _, _, _, _)
+        0 * repository.coldStartPage(_, _, _, _, _, _)
         result.items().isEmpty()
         result.page() == 2
         result.total() == 5

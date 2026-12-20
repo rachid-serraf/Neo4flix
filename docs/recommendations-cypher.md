@@ -11,6 +11,8 @@ Environment checked against the running stack:
   - `(:User)-[:WATCHLIST {addedAt}]->(:Movie)`
   - `(:User)-[:FRIEND_WITH]->(:User)` (reserved)
   - `(:Movie)-[:IN_GENRE]->(:Genre)`
+  - `(:Movie)-[:SAME_FRANCHISE]->(:Movie)` (symmetric, derived from `Movie.tmdbCollectionId`)
+  - `(:Movie)-[:SEQUEL_OF]->(:Movie)` (admin-curated; `PREQUEL_OF` is stored as the mirrored inverse)
 - Year filters target **`Movie.releaseYear`** (integer, indexed, populated for every movie), per the schema decision.
 - GDS similarity uses **weighted COSINE** on `RATED.value`.
 
@@ -28,6 +30,7 @@ Environment checked against the running stack:
 | `$topK` | Integer | Max similar users kept per request (Query A) | `20` |
 | `$minRating` | Float | Minimum neighbour rating to recommend | `3.5` |
 | `$minRatings` | Integer | Minimum rating count for cold-start popularity (Query E) | `20` |
+| `$m` | Float | Bayesian confidence threshold for cold-start ranking (Query E) | `50` |
 
 > Always bind these as parameters (Spring `Neo4jClient().bindAll(...)` or `cypher-shell -P key=>value`). Never concatenate user input into Cypher.
 
@@ -369,15 +372,19 @@ ORDER BY score DESC, movieId ASC;
 
 ---
 
-## E. Cold-start fallback (top movies by average rating, minimum rating count)
+## E. Cold-start fallback (top movies by Bayesian-adjusted rating, minimum rating count)
 
-**Purpose:** For new/unrated users (or to backfill a short recommendation list), return the best-rated movies with at least `$minRatings` ratings, excluding anything the user already rated. Supports the same genre/year filters.
+**Purpose:** For new/unrated users (or to backfill a short recommendation list), return the best-rated movies with at least `$minRatings` ratings, excluding anything the user already rated. Supports the same genre/year filters. Ranking uses a Bayesian-adjusted rating so a movie with a handful of high ratings cannot outrank a well-established movie with a much larger rating count.
 
-**Parameters:** `$userId`, `$limit`, `$genre`, `$yearFrom`, `$yearTo`, `$minRatings`.
+**Parameters:** `$userId`, `$limit`, `$genre`, `$yearFrom`, `$yearTo`, `$minRatings`, `$m`.
 
 **Output columns:** `movieId, title, year, genres, score, ratingCount`.
 
 ```cypher
+// Catalog-wide average rating C, computed once
+MATCH (:User)-[cr:RATED]->(:Movie)
+WITH avg(cr.value) AS catalogAverage
+
 // Candidate movies (optionally filtered)
 MATCH (m:Movie)
 WHERE m.releaseYear IS NOT NULL
@@ -390,32 +397,35 @@ WHERE m.releaseYear IS NOT NULL
   // Exclude movies the current user already rated (a non-existent user matches nothing)
   AND NOT EXISTS { MATCH (:User {id: $userId})-[:RATED]->(m) }
 
-// Aggregate user ratings; count distinct users as the confidence signal
+// Aggregate user ratings; count distinct users as the confidence signal v
 OPTIONAL MATCH (u:User)-[r:RATED]->(m)
-WITH m,
+WITH m, catalogAverage,
      avg(r.value) AS avgUserRating,
      count(DISTINCT u) AS ratingCount
 // Require a minimum number of ratings to avoid 5.0-from-one-vote artifacts
 WHERE ratingCount >= $minRatings
 
+// Bayesian-adjusted rating: WR = v/(v+m) * R + m/(v+m) * C
+WITH m, avgUserRating, ratingCount,
+     (toFloat(ratingCount) / (ratingCount + $m)) * avgUserRating
+     + ($m / (ratingCount + $m)) * catalogAverage AS weightedRating
+
 // Collect genres, then rank
 OPTIONAL MATCH (m)-[:IN_GENRE]->(g:Genre)
-WITH m, avgUserRating, ratingCount, collect(g.name) AS genres
-ORDER BY avgUserRating DESC, ratingCount DESC, m.id ASC
+WITH m, weightedRating, ratingCount, collect(g.name) AS genres
+ORDER BY weightedRating DESC, ratingCount DESC, m.id ASC
 LIMIT $limit
 
 RETURN m.id AS movieId, m.title AS title, m.releaseYear AS year,
        genres,
-       round(avgUserRating, 4) AS score,
+       round(weightedRating, 4) AS score,
        ratingCount
 ORDER BY score DESC, ratingCount DESC, movieId ASC;
 ```
 
-**How it works:** Uses the Bayesian-lite rule "average rating with at least N votes": ties break by `ratingCount`, then deterministic `m.id`. Handles an unknown `$userId` safely (the `NOT EXISTS` subquery is a no-op), unknown genre (0 rows), and single-rating movies are excluded when `$minRatings > 1`.
+**How it works:** Computes the catalog mean `C` from all `RATED` relationships, then blends each movie's average `R` with `C` using the vote count `v` and confidence threshold `$m`: `WR = v/(v+m) * R + m/(v+m) * C`. A movie with few ratings is pulled strongly toward the catalog average, while a movie with many ratings keeps its own average. Ties break by `ratingCount`, then deterministic `m.id`. Handles an unknown `$userId` safely (the `NOT EXISTS` subquery is a no-op), unknown genre (0 rows), and single-rating movies are excluded when `$minRatings > 1`.
 
-**Performance notes:** `OPTIONAL MATCH` + aggregation scans `RATED` relationships for each candidate; because the candidate pool is filtered by year/genre first, the working set is small. On the full catalog with `$minRatings = 20` the query returns 5,38x candidates and `LIMIT $limit` bounds the output. A `Movie.releaseYear` index helps when `$yearFrom/$yearTo` are supplied, but the main filter is the aggregate `WHERE ratingCount >= $minRatings`; keep `$minRatings` around 20 (MovieLens-small has dense ratings). If recommended for very large datasets, materialize `m.avgUserRating` / `m.ratingCount` during seeding.
-
-**Tested:** `$userId = 'new-user'`, `$minRatings = 20`, `$limit = 5` → `Streetcar Named Desire, A` (4.475, 20), `Shawshank Redemption, The` (4.429, 317), `Sunset Blvd.` (4.3333, 27), `Philadelphia Story, The` (4.3103, 29), `Lawrence of Arabia` (4.3, 45).
+**Performance notes:** The catalog-average `MATCH` scans `RATED` once per request before candidates are expanded. `OPTIONAL MATCH` + aggregation then scans `RATED` relationships for each candidate; because the candidate pool is filtered by year/genre first, the working set is small. On the full catalog with `$minRatings = 20` the query returns 5,38x candidates and `LIMIT $limit` bounds the output. A `Movie.releaseYear` index helps when `$yearFrom/$yearTo` are supplied, but the main filter is the aggregate `WHERE ratingCount >= $minRatings`; keep `$minRatings` around 20 (MovieLens-small has dense ratings). If recommended for very large datasets, materialize `m.avgUserRating` / `m.ratingCount` and the catalog average during seeding.
 
 ---
 

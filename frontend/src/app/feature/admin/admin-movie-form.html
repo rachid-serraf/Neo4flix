@@ -64,6 +64,95 @@
           </label>
         </div>
 
+        <div class="field-grid">
+          <div class="relation-picker">
+            <span class="relation-title">Sequel of</span>
+            <small class="muted">Movies this film continues.</small>
+            @if (sequelOf().length) {
+              <div class="relation-chips">
+                @for (link of sequelOf(); track link.id) {
+                  <span class="relation-chip">
+                    {{ link.title }}{{ link.releaseYear ? ' (' + link.releaseYear + ')' : '' }}
+                    <button type="button" class="relation-remove" (click)="removeRelation('sequel', link.id)"
+                      [attr.aria-label]="'Remove ' + link.title">×</button>
+                  </span>
+                }
+              </div>
+            }
+            <input name="sequelSearch" type="search" [value]="sequelQuery()"
+              (input)="onRelationSearch('sequel', $event)" placeholder="Search by title to add…" autocomplete="off" />
+            @if (sequelResults().length) {
+              <ul class="relation-results">
+                @for (result of sequelResults(); track result.id) {
+                  <li>
+                    <button type="button" (click)="addRelation('sequel', result)">
+                      {{ result.title }}{{ result.releaseYear ? ' (' + result.releaseYear + ')' : '' }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="relation-picker">
+            <span class="relation-title">Prequel of</span>
+            <small class="muted">Movies that continue this film.</small>
+            @if (prequelOf().length) {
+              <div class="relation-chips">
+                @for (link of prequelOf(); track link.id) {
+                  <span class="relation-chip">
+                    {{ link.title }}{{ link.releaseYear ? ' (' + link.releaseYear + ')' : '' }}
+                    <button type="button" class="relation-remove" (click)="removeRelation('prequel', link.id)"
+                      [attr.aria-label]="'Remove ' + link.title">×</button>
+                  </span>
+                }
+              </div>
+            }
+            <input name="prequelSearch" type="search" [value]="prequelQuery()"
+              (input)="onRelationSearch('prequel', $event)" placeholder="Search by title to add…" autocomplete="off" />
+            @if (prequelResults().length) {
+              <ul class="relation-results">
+                @for (result of prequelResults(); track result.id) {
+                  <li>
+                    <button type="button" (click)="addRelation('prequel', result)">
+                      {{ result.title }}{{ result.releaseYear ? ' (' + result.releaseYear + ')' : '' }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+
+        <div class="relation-picker">
+          <span class="relation-title">Same franchise</span>
+          <small class="muted">Other movies in the same franchise or collection.</small>
+          @if (sameFranchise().length) {
+            <div class="relation-chips">
+              @for (link of sameFranchise(); track link.id) {
+                <span class="relation-chip">
+                  {{ link.title }}{{ link.releaseYear ? ' (' + link.releaseYear + ')' : '' }}
+                  <button type="button" class="relation-remove" (click)="removeRelation('franchise', link.id)"
+                    [attr.aria-label]="'Remove ' + link.title">×</button>
+                </span>
+              }
+            </div>
+          }
+          <input name="franchiseSearch" type="search" [value]="franchiseQuery()"
+            (input)="onRelationSearch('franchise', $event)" placeholder="Search by title to add…" autocomplete="off" />
+          @if (franchiseResults().length) {
+            <ul class="relation-results">
+              @for (result of franchiseResults(); track result.id) {
+                <li>
+                  <button type="button" (click)="addRelation('franchise', result)">
+                    {{ result.title }}{{ result.releaseYear ? ' (' + result.releaseYear + ')' : '' }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
         @if (errorText(); as error) { <p class="form-error" role="alert">{{ error }}</p> }
 
         <div class="action-row">

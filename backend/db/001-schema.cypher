@@ -7,3 +7,4 @@ CREATE INDEX      movie_title   IF NOT EXISTS FOR (m:Movie) ON (m.title);
 CREATE INDEX      movie_year    IF NOT EXISTS FOR (m:Movie) ON (m.releaseYear);
 CREATE INDEX      movie_tmdb    IF NOT EXISTS FOR (m:Movie) ON (m.tmdbId);
 CREATE INDEX      movie_imdb    IF NOT EXISTS FOR (m:Movie) ON (m.imdbId);
+CREATE INDEX      movie_collection IF NOT EXISTS FOR (m:Movie) ON (m.tmdbCollectionId);

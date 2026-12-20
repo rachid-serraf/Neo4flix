@@ -12,6 +12,10 @@ spring:
 server:
   port: ${RECOMMENDATION_SERVICE_PORT:8084}
 
+recommendation:
+  cold-start:
+    confidence: ${RECOMMENDATION_COLD_START_CONFIDENCE:50}
+
 jwt:
   secret: ${JWT_SECRET}
 

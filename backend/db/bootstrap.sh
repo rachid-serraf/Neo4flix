@@ -12,6 +12,7 @@ TMDB_LANGUAGE="${TMDB_LANGUAGE:-en-US}"
 TMDB_WORKERS="${TMDB_WORKERS:-6}"
 DOWNLOAD_MOVIELENS="${DOWNLOAD_MOVIELENS:-true}"
 TMDB_REFRESH="${TMDB_REFRESH:-false}"
+TMDB_MARKER="${TMDB_MARKER:-tmdb-v2}"
 
 MOVIELENS_URL="https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
 
@@ -118,10 +119,10 @@ main() {
   fi
 
   if [[ "$TMDB_REFRESH" == "true" ]]; then
-    shell "MATCH (m:Meta {id: 'tmdb'}) DELETE m;" >/dev/null || true
+    shell "MATCH (m:Meta) WHERE m.id IN ['tmdb', '$TMDB_MARKER'] DELETE m;" >/dev/null || true
   fi
 
-  if [[ "$(marker tmdb)" == "1" ]]; then
+  if [[ "$(marker "$TMDB_MARKER")" == "1" ]]; then
     log "TMDB posters/descriptions already imported; skipping."
   elif [[ -z "${TMDB_API_KEY:-}" && -z "${TMDB_READ_ACCESS_TOKEN:-}" ]]; then
     log "WARNING: TMDB_API_KEY is not set. Skipping posters/descriptions."
@@ -133,7 +134,7 @@ main() {
       log "Writing TMDB metadata to Movie nodes..."
       run_file "$DB_DIR/003-enrich.cypher"
       if [[ $status -eq 0 ]]; then
-        mark tmdb
+        mark "$TMDB_MARKER"
         log "TMDB import complete."
       else
         log "WARNING: some TMDB requests failed; run 'docker compose up' again to retry."

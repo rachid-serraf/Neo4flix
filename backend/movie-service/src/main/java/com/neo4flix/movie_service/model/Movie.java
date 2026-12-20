@@ -32,6 +32,8 @@ public class Movie {
     private Integer runtime;
     private Double tmdbVoteAverage;
     private Integer tmdbVoteCount;
+    private Long tmdbCollectionId;
+    private String tmdbCollectionName;
 
     @Relationship(type = "IN_GENRE", direction = Relationship.Direction.OUTGOING)
     private Set<Genre> genres;
